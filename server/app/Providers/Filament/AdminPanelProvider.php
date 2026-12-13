@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -22,11 +23,20 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        if (config('app.admin_two_factor')) {
+            // Double authentification obligatoire pour le personnel (docs/CADRAGE.md § 9) :
+            // application d'authentification (Google Authenticator…), avec codes de secours
+            $panel->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable()->brandName('GSF Service'),
+            ], isRequired: true);
+        }
+
         return $panel
             ->default()
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(isSimple: false)
             ->brandName('GSF Admin')
             ->brandLogo(asset('images/logo-gsf.png'))
             ->brandLogoHeight('2.5rem')

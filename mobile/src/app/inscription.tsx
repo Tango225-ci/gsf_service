@@ -2,10 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { EcranConnexion, LienSousCarte } from '@/components/EcranConnexion';
 import { ChampTelephone, SelecteurPays } from '@/components/Pays';
-import { Bouton, CaseACocher, Champ, ChoixLigne, Groupe, Petit } from '@/components/ui';
+import { Bouton, CaseACocher, Champ, ChoixLigne, Groupe, Note, Petit } from '@/components/ui';
+import { messageErreur } from '@/lib/api';
+import { inscrire } from '@/lib/compte';
 import { PAYS, paysParCode, type Pays } from '@/lib/pays';
-
-type Devise = 'EUR' | 'USD' | 'CAD' | 'XOF';
+import type { Devise } from '@/lib/types';
 
 const PAYS_EURO = ['FR', 'BE', 'DE', 'IT', 'ES', 'PT', 'NL', 'LU', 'AT', 'IE', 'FI', 'GR'];
 const PAYS_FCFA = ['CI', 'SN', 'BF', 'ML', 'BJ', 'TG', 'NE', 'GW', 'CM', 'GA', 'CG', 'TD', 'CF', 'GQ'];
@@ -54,6 +55,31 @@ export default function Inscription() {
   const chiffres = numero.replace(/\D/g, '');
   const complet = prenom.trim() && nom.trim() && pays && chiffres.length >= 6 && accepte;
   const telephoneComplet = pays ? `${pays.indicatif} ${numero.trim()}` : '';
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const creer = async () => {
+    if (!pays) return;
+    setEnvoi(true);
+    setErreur(null);
+    try {
+      const reponse = await inscrire({
+        prenom: prenom.trim(),
+        nom: nom.trim(),
+        telephone: telephoneComplet,
+        email: email.trim() || null,
+        pays_residence: pays.nom,
+        devise,
+        conditions_acceptees: accepte,
+      });
+      const essai = reponse.code_developpement ? `&essai=${reponse.code_developpement}` : '';
+      router.push(`/code?vers=${encodeURIComponent(reponse.telephone)}&canal=sms&nouveau=1${essai}`);
+    } catch (e) {
+      setErreur(messageErreur(e));
+    } finally {
+      setEnvoi(false);
+    }
+  };
 
   return (
     <EcranConnexion
@@ -80,7 +106,8 @@ export default function Inscription() {
         <ChoixLigne libelle="FCFA seulement" actif={devise === 'XOF'} onPress={() => setDevise('XOF')} />
       </Groupe>
       <CaseACocher libelle="J'accepte les conditions d'utilisation et la politique de confidentialité" coche={accepte} onPress={() => setAccepte(!accepte)} />
-      <Bouton titre="Créer mon compte" icone="arrow-forward" desactive={!complet} onPress={() => router.push(`/code?vers=${encodeURIComponent(telephoneComplet)}&nouveau=1`)} />
+      {erreur && <Note texte={erreur} ton="retard" />}
+      <Bouton titre="Créer mon compte" icone="arrow-forward" desactive={!complet} chargement={envoi} onPress={() => void creer()} />
       <Petit>Vos données sont protégées (loi ivoirienne n° 2013-450 et RGPD). Vous pourrez supprimer votre compte à tout moment.</Petit>
     </EcranConnexion>
   );

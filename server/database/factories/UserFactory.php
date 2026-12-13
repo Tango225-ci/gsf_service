@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -27,14 +28,33 @@ class UserFactory extends Factory
         return [
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
-            'phone' => fake()->unique()->numerify('+225 07 ## ## ## ##'),
+            'phone' => fake()->unique()->numerify('+22507########'),
             'email' => fake()->unique()->safeEmail(),
             'locale' => 'fr',
-            'status' => 'active',
+            'status' => UserStatus::Active,
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function suspended(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => UserStatus::Suspended,
+        ]);
+    }
+
+    /**
+     * Double authentification du back-office déjà configurée (application d'authentification).
+     */
+    public function withAppAuthentication(string $secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'two_factor_enabled' => true,
+        ])->afterMaking(function (User $user) use ($secret): void {
+            $user->app_authentication_secret = $secret;
+        });
     }
 
     /**

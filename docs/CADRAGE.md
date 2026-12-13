@@ -160,6 +160,7 @@ Schéma complet, champ par champ : [SCHEMA-BDD.md](SCHEMA-BDD.md) (version 0.1, 
 ## 10. Points ouverts
 
 - [ ] **Prestataire de paiement** : carte internationale et Mobile Money (Orange, MTN, Moov, Wave). Rappel : Stripe n'ouvre pas de compte à une entreprise ivoirienne
+- [ ] **Fournisseur de SMS** pour les codes de connexion (en développement, les SMS sont écrits dans le journal du serveur)
 - [ ] **Montants réels** des tarifs (ceux des maquettes sont des exemples)
 - [ ] **Taille de l'équipe** d'agents au lancement
 - [ ] **Étapes réelles** du dossier ACD et des autres démarches
@@ -199,3 +200,5 @@ Schéma complet, champ par champ : [SCHEMA-BDD.md](SCHEMA-BDD.md) (version 0.1, 
 | 27/11/2026 | Lot 0 terminé : Laravel 13, Filament 5, base PostgreSQL complète, rôles, journal des actions, chiffrement, app Expo SDK 58. Le prix à l'unité ne passe pas par une proposition (frais GSF fixes) |
 | 27/11/2026 | Services à prix à l'unité (entretien, gardiennage, suivi de construction…) : **acompte puis solde**, comme les services sur proposition. Seul le prix fixe est payé en totalité à la commande |
 | 27/11/2026 | Identité : couleurs **rouge, blanc et noir**, logo « GSF · Géomètre Son Femme » (rouge #F42409 ; #D91F07 pour les textes et boutons, plus lisible). Fenêtre de connexion : un client non inscrit est invité à créer son compte |
+| 01/12/2026 | Lot 1 développé. Connexion à l'app par code à 6 chiffres (SMS ou email, 10 min, 5 essais). Inscription client confirmée par SMS : le compte n'existe qu'après le code. Personnel : comptes créés par l'admin, **suspendus et jamais supprimés** ; back-office avec mot de passe et **double authentification obligatoire** (application d'authentification, codes de secours). Suppression du compte client : données personnelles effacées, **demandes et paiements gardés sans nom** pour la comptabilité. Téléphone et email non modifiables par le client pour l'instant. Fournisseur de SMS à choisir |
+| 13/12/2026 | Lot 1 terminé et essayé sur téléphone. Back-office (lot 2) mis de côté : priorité à l'app mobile. Le catalogue de départ reste celui des données chargées dans la base |

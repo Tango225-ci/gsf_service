@@ -253,7 +253,7 @@ html{scroll-behavior:smooth}
   <h1>Maquettes et architecture</h1>
   <p class="muted">Application mobile unique (clients, agents et coordinateur), back-office web et API. Document de travail à valider avant le développement.</p>
   <div class="meta">
-    <span><b>Version</b> 0.10</span>
+    <span><b>Version</b> 0.11</span>
     <span><b>Date</b> 24 novembre 2026</span>
     <span><b>Pays</b> Côte d'Ivoire · FCFA</span>
     <span class="status-pill">À valider</span>
@@ -1065,7 +1065,8 @@ html{scroll-behavior:smooth}
             <tr><td>Serveur</td><td>Laravel, dernière version stable</td></tr>
             <tr><td>Back-office</td><td>Filament (tableaux, formulaires, rôles)</td></tr>
             <tr><td>Rôles et droits</td><td>spatie/laravel-permission</td></tr>
-            <tr><td>Connexion app</td><td>Sanctum · code SMS ou email, Google, Apple, Face ID</td></tr>
+            <tr><td>Connexion app</td><td>Sanctum · code à 6 chiffres par SMS ou email (Google, Apple, Face ID après le lancement)</td></tr>
+            <tr><td>Connexion back-office</td><td>Email et mot de passe, double authentification obligatoire (application d'authentification)</td></tr>
             <tr><td>Temps réel</td><td>Laravel Reverb (messagerie, suivi)</td></tr>
             <tr><td>Mobile</td><td>Expo Router · lancée avec Expo Go pendant le développement</td></tr>
             <tr><td>Publication mobile</td><td>EAS Build et EAS Update</td></tr>
@@ -1091,6 +1092,7 @@ html{scroll-behavior:smooth}
       <div class="ent"><b>User</b><span>Compte de connexion : téléphone, email, Google, Apple, langue, double authentification</span></div>
       <div class="ent"><b>ClientProfile</b><span>Pays de résidence, devise affichée (EUR, USD, CAD)</span></div>
       <div class="ent"><b>Beneficiary</b><span>Proches du client sur place</span></div>
+      <div class="ent"><b>LoginCode</b><span>Code à 6 chiffres envoyé par SMS ou email, valable 10 minutes, 5 essais</span></div>
       <div class="ent"><b>Employee</b><span>Rôle : agent, coordinateur, manager, admin. Compétences et zones, pour les suggestions d'affectation. Un géomètre est un agent</span></div>
       <div class="ent"><b>Zone</b><span>Communes et villes : tarifs, zones des agents, terrains</span></div>
     </div>

@@ -20,6 +20,8 @@ Les tables existent dans `server/database/migrations/`. Écarts avec ce document
 | Notification | Table standard `notifications` de Laravel | Notifications dans l'app gérées par Laravel |
 | User | Ajout de `password` (facultatif, pour le personnel au back-office) | Connexion du personnel à Filament |
 | Prix à l'unité | Pas de proposition : frais GSF fixes, comme le prix fixe. Mais paiement par **acompte puis solde** (décision du 27/11/2026) | Le total est connu dès le formulaire (CADRAGE § 5) |
+| User | Ajout de `app_authentication_secret` et `app_authentication_recovery_codes` 🔒 (lot 1, 01/12/2026). `twoFactorEnabled` est tenu à jour automatiquement | Double authentification du back-office (Filament) |
+| — | Nouvelle table `login_codes` (LoginCode, ci-dessous) | Codes de connexion par SMS ou email |
 
 ## 1. Comptes et équipe
 
@@ -28,14 +30,26 @@ Un compte de connexion, quel que soit le rôle.
 
 | Champ | Type | Notes |
 |---|---|---|
-| phone | texte, unique, optionnel | Connexion par code SMS |
+| phone | texte, unique, optionnel | Connexion par code SMS. Format international sans espaces : `+2250700000011` |
 | email | texte, unique, optionnel | Connexion par code email. Au moins un des deux est requis |
 | firstName, lastName | texte | |
 | locale | `fr` \| `en` | Langue de l'app |
 | googleId, appleId | texte, optionnels | Connexion Google / Apple |
 | twoFactorEnabled | booléen | Obligatoire pour le personnel |
-| status | `ACTIVE` \| `SUSPENDED` \| `DELETED` | Suppression du compte depuis l'app (exigence des stores) |
-| deletedAt | date, optionnelle | Données anonymisées après suppression |
+| status | `ACTIVE` \| `SUSPENDED` \| `DELETED` | Suppression du compte depuis l'app (exigence des stores). Le personnel n'est jamais supprimé : il est suspendu |
+| deletedAt | date, optionnelle | Données anonymisées après suppression : nom remplacé par « Compte supprimé », téléphone, email, ville, WhatsApp, proches et appareils effacés. Les demandes et paiements restent, sans nom |
+
+### LoginCode
+Un code à 6 chiffres envoyé par SMS ou par email (lot 1). Effacé au bout d'un jour.
+
+| Champ | Type | Notes |
+|---|---|---|
+| channel | `SMS` \| `EMAIL` | |
+| destination | texte | Numéro au format international ou email en minuscules |
+| codeHash | texte | Empreinte du code, jamais le code en clair |
+| attempts | entier | 5 essais au plus |
+| registration | JSON 🔒, optionnel | Informations d'inscription gardées jusqu'à la confirmation : le compte n'est créé qu'après le code |
+| expiresAt, usedAt | dates | Valable 10 minutes, une seule fois |
 
 ### ClientProfile
 | Champ | Type | Notes |

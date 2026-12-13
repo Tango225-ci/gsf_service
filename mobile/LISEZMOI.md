@@ -30,13 +30,15 @@ npx expo-doctor
 | Dossier | Contenu |
 |---|---|
 | `src/app/` | Les écrans (chaque fichier est une route). `client/`, `agent/` et `coordinateur/` : un dossier par rôle, chacun avec ses onglets |
-| `src/lib/` | `api.ts` (appels à l'API avec jeton), `session.tsx`, `stockage.ts` (coffre sécurisé), `theme.ts` (couleurs des maquettes), `types.ts` |
+| `src/lib/` | `api.ts` (appels à l'API avec jeton), `compte.ts` (connexion et inscription par code), `session.tsx`, `stockage.ts` (coffre sécurisé), `theme.ts` (couleurs des maquettes), `types.ts` |
 | `src/components/` | Composants partagés (`ui.tsx`, `Onglets.tsx`, `EcranProfil.tsx`) |
 | `scripts/` | `demarrer-telephone.mjs` |
 
-## Mode démonstration
+## Se connecter (comptes de démonstration)
 
-En attendant la vraie connexion par code (lot 1), l'écran de connexion reconnaît ces comptes de démonstration. Tout autre numéro ou email est « inconnu » et mène à la création de compte. N'importe quel code à 6 chiffres est accepté. Ce mode n'existe pas dans l'app publiée.
+La connexion passe par l'API (lot 1) : le serveur doit tourner. On saisit un numéro ou un email, puis le code à 6 chiffres reçu. **En développement, aucun SMS n'est envoyé : le code s'affiche sur l'écran de saisie** (il est aussi écrit dans `server/storage/logs/laravel.log`). Un numéro ou un email inconnu mène à la création de compte.
+
+En développement, l'écran de connexion liste ces comptes (créés par `DemoSeeder` côté serveur) : un toucher remplit l'email.
 
 | Compte | Téléphone | Rôle |
 |---|---|---|
@@ -49,7 +51,7 @@ Pour Expo Go sur iPhone, le PC (`npx expo login`) et l'app Expo Go doivent être
 
 ## Écrans (données fictives)
 
-Tous les écrans des maquettes existent, avec des **données fictives** tirées de `src/lib/demo.ts`. Ils seront branchés sur l'API lot par lot, en remplaçant ces données par des appels à `src/lib/api.ts`.
+Tous les écrans des maquettes existent, avec des **données fictives** tirées de `src/lib/demo.ts`. Ils seront branchés sur l'API lot par lot, en remplaçant ces données par des appels à `src/lib/api.ts`. **Déjà branchés (lot 1)** : connexion, inscription, code, profil, « Mes informations » (`client/modifier-profil`), « Mes proches sur place » (`client/proches`), suppression du compte.
 
 | Rôle | Écrans |
 |---|---|

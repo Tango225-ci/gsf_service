@@ -26,17 +26,22 @@ Composer est celui du projet : `..\outils\composer\composer.bat`, pas un `compos
 
 ## Comptes de démonstration (développement uniquement)
 
-Créés par `DemoSeeder`, seulement quand `APP_ENV=local`. Mot de passe de tous les comptes du personnel : **`gsf-demo`**.
+Créés par `DemoSeeder`, seulement quand `APP_ENV=local`.
 
-| Compte | Rôle | Back-office |
-|---|---|---|
-| `admin@gsf.test` | Admin | Oui |
-| `manager@gsf.test` | Manager | Oui |
-| `coordinateur@gsf.test` | Coordinateur (Mariam C.) | Oui |
-| `yao@gsf.test`, `awa.d@gsf.test` | Agents (séjour, démarches) | Non |
-| `didier@gsf.test`, `awa.s@gsf.test` | Agents géomètres du cabinet (foncier) | Non |
+**Back-office** : mot de passe **`gsf-demo`**, puis le code de double authentification. Les comptes de démonstration partagent la clé **`GSFDEMOBACKOFFICEGSFDEMOBACKOFFI`** : dans Google Authenticator (ou une app équivalente), « Saisir une clé de configuration », une seule fois. Elle ne change pas après un `migrate:fresh --seed`. Un vrai compte configure sa propre clé (QR code) à sa première connexion.
+Pour des essais sur le PC, on peut la couper avec `ADMIN_DOUBLE_AUTH=false` dans `.env` (puis `php artisan config:clear`). Elle reste active dans les tests et doit l'être en production.
 
-Clients : Aïcha Koné (Paris), Moussa Diallo (Paris, avec un terrain à Bingerville), Mamadou Traoré (Montréal). Trois demandes : un séjour en préparation affecté à Yao, un dossier ACD et un accueil à l'aéroport à affecter.
+**App** : on se connecte avec le téléphone ou l'email, et un code à 6 chiffres. En développement, aucun SMS n'est envoyé : le code s'affiche dans l'app et il est écrit dans `storage/logs/laravel.log` (« SMS pour … »). Les emails aussi (`MAIL_MAILER=log`).
+
+| Compte | Téléphone | Rôle | Back-office |
+|---|---|---|---|
+| `admin@gsf.test` | +225 07 00 00 00 01 | Admin | Oui |
+| `manager@gsf.test` | +225 07 00 00 00 02 | Manager | Oui |
+| `coordinateur@gsf.test` | +225 07 00 00 00 10 | Coordinateur (Mariam C.) | Oui |
+| `yao@gsf.test`, `awa.d@gsf.test` | +225 07 00 00 00 11, …12 | Agents (séjour, démarches) | Non |
+| `didier@gsf.test`, `awa.s@gsf.test` | +225 07 00 00 00 13, …14 | Agents géomètres du cabinet (foncier) | Non |
+
+Clients : Aïcha Koné (`aicha@client.test`, +33 6 12 34 56 78, Paris), Moussa Diallo (`diallo@client.test`, Paris, avec un terrain à Bingerville), Mamadou Traoré (`traore@client.test`, Montréal). Trois demandes : un séjour en préparation affecté à Yao, un dossier ACD et un accueil à l'aéroport à affecter.
 
 ## Commandes
 
@@ -47,6 +52,24 @@ Clients : Aïcha Koné (Paris), Moussa Diallo (Paris, avec un terrain à Bingerv
 | `vendor\bin\pint --dirty` | Met le code PHP au format du projet |
 | `php artisan migrate:fresh --seed` | Recrée la base avec les données de départ (efface tout !) |
 
+## API de l'app (`/api`)
+
+Chemins et clés en français, comme dans l'app. Réponses sans enveloppe `data`.
+
+| Route | Rôle |
+|---|---|
+| `POST connexion/code` | `{identifiant}` (numéro avec indicatif ou email) → `{inscrit, canal}`. `inscrit: false` : l'app propose de créer un compte |
+| `POST connexion/verifier` | `{identifiant, code, appareil}` → `{jeton, utilisateur}` |
+| `POST inscription` | Informations du client → code envoyé par SMS. Le compte n'est pas encore créé |
+| `POST inscription/confirmer` | `{identifiant: téléphone, code}` → crée le compte client, `{jeton, utilisateur}` |
+| `POST deconnexion` | Révoque le jeton de l'appareil |
+| `GET / PATCH / DELETE moi` | Compte connecté ; modification du profil ; suppression (clients seulement, données anonymisées) |
+| `moi/proches` | Proches sur place du client (liste, ajout, modification, suppression) |
+
+Codes : 6 chiffres, 10 minutes, 5 essais, une seule utilisation. Envois limités à 5 par numéro en 15 minutes. En développement (`APP_ENV=local`), la réponse contient aussi `code_developpement`. Un compte suspendu perd l'accès, même avec un jeton déjà ouvert.
+
+**SMS** : `App\Support\Sms\SmsSender`. En attendant le choix du fournisseur, `LogSmsSender` écrit les SMS dans le journal. Pour brancher un fournisseur, écrire une autre classe et la lier dans `AppServiceProvider`.
+
 ## Organisation
 
 | Élément | Contenu |
@@ -56,7 +79,10 @@ Clients : Aïcha Koné (Paris), Moussa Diallo (Paris, avec un terrain à Bingerv
 | `app/Models/` | Un modèle par table. `Concerns/Audited.php` : journal automatique des actions |
 | `app/Enums/` | Rôles, statuts d'une demande, modes et unités de tarification |
 | `app/Support/EncryptedFiles.php` | Stockage chiffré des documents sensibles |
-| `app/Providers/Filament/AdminPanelProvider.php` | Configuration du back-office |
+| `app/Providers/Filament/AdminPanelProvider.php` | Configuration du back-office (double authentification obligatoire) |
+| `app/Filament/Resources/Employees/` | Back-office « Personnel » : comptes du personnel, réservés à l'admin |
+| `app/Http/Controllers/Api/` | API de l'app : connexion, inscription, profil, proches |
+| `app/Support/LoginCodes.php` | Création, envoi et vérification des codes de connexion |
 
 ## Règles à respecter
 

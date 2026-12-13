@@ -17,3 +17,11 @@ export function initiales(nom: string): string {
     .slice(0, 2)
     .join('');
 }
+
+/** Libellé d'une devise d'affichage. */
+export const LIBELLES_DEVISE = {
+  EUR: 'Euro (€)',
+  USD: 'Dollar américain ($)',
+  CAD: 'Dollar canadien ($ CA)',
+  XOF: 'FCFA seulement',
+} as const;

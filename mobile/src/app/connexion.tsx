@@ -4,40 +4,55 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { EcranConnexion, LienSousCarte, Segments } from '@/components/EcranConnexion';
 import { ChampTelephone, SelecteurPays } from '@/components/Pays';
-import { Badge, Bouton, Carte, Champ, Petit } from '@/components/ui';
-import { COMPTES_DEMO, estInscrit } from '@/lib/demo';
+import { Badge, Bouton, Carte, Champ, Note, Petit } from '@/components/ui';
+import { messageErreur } from '@/lib/api';
+import { demanderCode } from '@/lib/compte';
+import { COMPTES_DEMO } from '@/lib/demo';
 import { paysParCode, type Pays } from '@/lib/pays';
-import { useSession } from '@/lib/session';
 import { couleurs } from '@/lib/theme';
 
 type Mode = 'telephone' | 'email';
 
 /**
  * Fenêtre de connexion. Le client saisit son numéro ou son email :
- * - déjà inscrit : il reçoit un code ;
+ * - déjà inscrit : il reçoit un code (SMS ou email) ;
  * - pas encore inscrit : on lui propose de créer son compte.
- * (Démonstration : seuls les comptes de COMPTES_DEMO sont « inscrits ».)
  */
 export default function Connexion() {
-  const { entrerEnDemo } = useSession();
   const [mode, setMode] = useState<Mode>('telephone');
   const [pays, setPays] = useState<Pays | undefined>(paysParCode('CI'));
   const [numero, setNumero] = useState('');
   const [email, setEmail] = useState('');
   const [inconnu, setInconnu] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
 
   const changerMode = (m: Mode) => {
     setMode(m);
     setInconnu(false);
+    setErreur(null);
   };
 
   // Numéro complet, indicatif compris : « +225 07 00 00 00 11 »
   const valeur = mode === 'telephone' ? (pays && numero.trim() ? `${pays.indicatif} ${numero.trim()}` : '') : email.trim();
   const valide = mode === 'telephone' ? numero.replace(/\D/g, '').length >= 6 : /\S+@\S+\.\S+/.test(email);
 
-  const continuer = () => {
-    if (estInscrit(valeur)) router.push(`/code?vers=${encodeURIComponent(valeur)}`);
-    else setInconnu(true);
+  const continuer = async () => {
+    setEnvoi(true);
+    setErreur(null);
+    try {
+      const reponse = await demanderCode(valeur);
+      if (!reponse.inscrit) {
+        setInconnu(true);
+        return;
+      }
+      const essai = reponse.code_developpement ? `&essai=${reponse.code_developpement}` : '';
+      router.push(`/code?vers=${encodeURIComponent(valeur)}&canal=${reponse.canal}${essai}`);
+    } catch (e) {
+      setErreur(messageErreur(e));
+    } finally {
+      setEnvoi(false);
+    }
   };
 
   const creerCompte = () => router.push(`/inscription?${mode}=${encodeURIComponent(valeur)}`);
@@ -53,7 +68,7 @@ export default function Connexion() {
           {__DEV__ && (
             <Carte style={{ marginTop: 8 }}>
               <Text style={s.titreDemo}>Comptes de démonstration</Text>
-              <Petit>Touchez un compte pour remplir l'email, puis « Recevoir un code ». N'importe quel code à 6 chiffres fonctionne.</Petit>
+              <Petit>Touchez un compte pour remplir l'email, puis « Recevoir un code ». Le code s'affiche sur l'écran suivant (serveur en développement).</Petit>
               {COMPTES_DEMO.map((c) => (
                 <Pressable
                   key={c.identifiants[1]}
@@ -73,7 +88,6 @@ export default function Connexion() {
                   <Badge texte={c.role === 'coordinateur' ? 'Coordinateur' : c.role === 'agent' ? 'Agent' : 'Client'} ton={c.role === 'client' ? 'marque' : 'accent'} />
                 </Pressable>
               ))}
-              <Bouton titre="Entrer sans code (client)" variante="discret" petit onPress={() => entrerEnDemo('client', 'Aïcha', 'Koné')} />
             </Carte>
           )}
         </>
@@ -137,7 +151,10 @@ export default function Connexion() {
           <Bouton titre={`Corriger ${mode === 'telephone' ? 'le numéro' : "l'adresse"}`} variante="discret" petit onPress={() => setInconnu(false)} />
         </View>
       ) : (
-        <Bouton titre="Recevoir un code" icone="arrow-forward" desactive={!valide} onPress={continuer} />
+        <>
+          {erreur && <Note texte={erreur} ton="retard" />}
+          <Bouton titre="Recevoir un code" icone="arrow-forward" desactive={!valide} chargement={envoi} onPress={() => void continuer()} />
+        </>
       )}
     </EcranConnexion>
   );

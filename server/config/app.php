@@ -123,4 +123,10 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | Double authentification au back-office (obligatoire pour le personnel).
+    | À désactiver seulement sur un poste de développement, pour les essais (ADMIN_DOUBLE_AUTH=false).
+    */
+    'admin_two_factor' => (bool) env('ADMIN_DOUBLE_AUTH', true),
+
 ];

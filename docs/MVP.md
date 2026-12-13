@@ -30,7 +30,11 @@ Taille des tâches : **S** (moins de 2 jours) · **M** (2 à 5 jours) · **L** (
 | 0.6 | App Expo, reprise de la base de taskApp : navigation (Expo Router), session, appels à l'API, stockage sécurisé, thème des maquettes, script `npm run telephone`, interface selon le rôle | M |
 | 0.7 | Journal des actions (AuditLog) et chiffrement des documents sensibles | M |
 
-### Lot 1 — Comptes et connexion
+### Lot 1 — Comptes et connexion · **terminé le 13/12/2026** (essayé sur téléphone)
+
+> Fait : connexion et inscription par code à 6 chiffres (SMS ou email, valable 10 min, 5 essais, envois limités), profil client et devise, proches sur place, déconnexion, suppression du compte avec effacement des données personnelles, gestion du personnel au back-office (admin seulement, suspension au lieu de suppression), double authentification obligatoire au back-office (application d'authentification et codes de secours). App branchée sur l'API : le mode démonstration sans code n'existe plus.
+> En attente : **fournisseur de SMS** (en développement, le SMS est écrit dans le journal du serveur et le code s'affiche dans l'app). Changement du téléphone ou de l'email par le client : à faire plus tard (il faut vérifier le nouveau par un code). Connexion Google, Apple et Face ID : reportée (voir « Reporté après le lancement »).
+
 | # | Tâche | Taille |
 |---|---|---|
 | 1.1 | Inscription et connexion par code SMS ou email (Sanctum) | M |
@@ -38,7 +42,9 @@ Taille des tâches : **S** (moins de 2 jours) · **M** (2 à 5 jours) · **L** (
 | 1.3 | Comptes du personnel créés par l'admin, double authentification | M |
 | 1.4 | Suppression du compte depuis l'app (exigence des stores) | S |
 
-### Lot 2 — Back-office : catalogue et référentiels
+### Lot 2 — Back-office : catalogue et référentiels · **mis de côté le 13/12/2026**
+
+> On se concentre d'abord sur l'app mobile. Le catalogue de départ vient des données chargées dans la base (CatalogSeeder), sans écran de back-office pour le modifier. La page « Personnel » (lot 1) existe déjà.
 | # | Tâche | Taille |
 |---|---|---|
 | 2.1 | Filament : accès par rôle, tableau de bord simple | M |

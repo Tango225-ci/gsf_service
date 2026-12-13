@@ -6,8 +6,8 @@
 import type { RoleApp } from './types';
 
 /**
- * Comptes de démonstration « déjà inscrits », pour tester la connexion. Tout autre numéro ou email est inconnu.
- * Les emails du personnel sont les mêmes que ceux du back-office (server/database/seeders/DemoSeeder.php).
+ * Comptes de démonstration du serveur (server/database/seeders/DemoSeeder.php), listés sur l'écran de connexion
+ * en développement pour remplir l'email d'un toucher. La connexion passe par l'API, avec un vrai code.
  */
 export const COMPTES_DEMO: { identifiants: string[]; role: RoleApp; nom: string; description: string }[] = [
   { identifiants: ['+33612345678', 'aicha@client.test'], role: 'client', nom: 'Aïcha Koné', description: 'Client · Paris' },
@@ -15,16 +15,6 @@ export const COMPTES_DEMO: { identifiants: string[]; role: RoleApp; nom: string;
   { identifiants: ['+2250700000013', 'didier@gsf.test'], role: 'agent', nom: 'Didier K.', description: 'Agent géomètre · foncier' },
   { identifiants: ['+2250700000010', 'coordinateur@gsf.test'], role: 'coordinateur', nom: 'Mariam C.', description: 'Coordinatrice' },
 ];
-
-/** Email en minuscules ; numéro réduit à ses chiffres, avec le « + » de l'indicatif. */
-export const normaliserIdentifiant = (valeur: string) => {
-  const v = valeur.trim().toLowerCase();
-  return v.includes('@') ? v : v.replace(/(?!^\+)[^\d]/g, '');
-};
-
-export const compteDemo = (valeur: string) => COMPTES_DEMO.find((c) => c.identifiants.includes(normaliserIdentifiant(valeur)));
-
-export const estInscrit = (valeur: string) => compteDemo(valeur) !== undefined;
 
 export type ModeTarif = 'fixe' | 'unite' | 'des' | 'devis';
 export type Categorie = 'sejour' | 'demarches' | 'foncier' | 'autre';
