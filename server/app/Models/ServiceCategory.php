@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Séjour et mobilité, Démarches administratives, Foncier, Autre demande.
  */
-#[Fillable(['name', 'sort_order'])]
+#[Fillable(['slug', 'name', 'sort_order'])]
 class ServiceCategory extends Model
 {
     use HasUuids;

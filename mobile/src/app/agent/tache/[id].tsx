@@ -1,54 +1,101 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
-import { FilSuivi } from '@/components/FilSuivi';
-import { Avatar, Badge, Bouton, Carte, Ecran, Note, Petit, TitreSection } from '@/components/ui';
-import { CONVERSATIONS, DEMANDES, TACHES, type Etape } from '@/lib/demo';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { CarteClient, ServicesDemande, SuiviEquipe } from '@/components/DetailDemande';
+import { CartePropositionEquipe } from '@/components/PropositionEquipe';
+import { Badge, Bouton, Carte, Ecran, LigneMontant, Note, Petit, TitreSection } from '@/components/ui';
+import { api, messageErreur } from '@/lib/api';
+import { dateHeure, useLecture } from '@/lib/demandes';
+import { urgence, URGENCES, type DemandeEquipe } from '@/lib/equipe';
+import { fcfa } from '@/lib/format';
 import { couleurs } from '@/lib/theme';
 
-const ETAPES_PAR_DEFAUT: Etape[] = [
-  { titre: 'Demande envoyée', date: '26 nov.', etat: 'fait' },
-  { titre: 'Affectée par le coordinateur', date: '27 nov.', etat: 'fait' },
-  { titre: 'Préparation', etat: 'encours' },
-  { titre: 'Terminée', etat: 'avenir' },
-];
-
-/** Fiche d'une tâche de l'agent : client, note du coordinateur, actions selon le type, suivi. */
+/**
+ * Fiche d'une demande affectée à l'agent : client et contacts, note du coordinateur,
+ * ce que le client a demandé, propositions et devis par prestation, montants connus et tout le suivi.
+ */
 export default function FicheTache() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const t = TACHES.find((x) => x.id === id) ?? TACHES[0];
-  const demande = DEMANDES.find((d) => d.id === t.id);
-  const conversation = CONVERSATIONS.find((c) => c.demandeId === t.id);
+  const { donnees: d, erreur, remplacer } = useLecture<DemandeEquipe>(`/equipe/demandes/${id}`);
+
+  if (!d) {
+    return (
+      <Ecran titre="Demande" retour>
+        {erreur ? <Note texte={erreur} ton="retard" /> : <ActivityIndicator color={couleurs.marque} />}
+      </Ecran>
+    );
+  }
+
+  const u = urgence(d);
+  const m = d.montants;
+  const aProposer = d.services.filter((s) => s.aProposer || s.propositions.length > 0);
+
+  const retirer = async (proposition: string) => {
+    try {
+      remplacer(await api.delete<DemandeEquipe>(`/equipe/propositions/${proposition}`));
+    } catch (e) {
+      Alert.alert('Retrait impossible', messageErreur(e));
+    }
+  };
 
   return (
-    <Ecran titre={t.titre} sousTitre={t.numero} retour>
-      <Carte>
-        <View style={s.client}>
-          <Avatar nom={t.detail.split('·')[0]?.trim() || 'Client'} />
-          <View style={{ flex: 1 }}>
-            <Text style={s.nom}>{t.detail}</Text>
-            {t.sousDetail && <Petit>{t.sousDetail}</Petit>}
-          </View>
-          <Badge texte={t.badge} ton={t.urgence === 'retard' ? 'retard' : t.urgence === 'aujourdhui' ? 'accent' : 'marque'} />
-        </View>
-      </Carte>
-      <Note ton="marque" texte="Note du coordinateur : client joignable sur WhatsApp, préfère les échanges le soir." />
+    <Ecran titre={d.titre} sousTitre={d.numero} retour>
+      <View style={s.statut}>
+        <Badge texte={u.badge} ton={URGENCES[u.urgence].ton} />
+        <Petit>{d.statutLibelle}</Petit>
+        {d.envoyeeLe && <Petit>· reçue le {dateHeure(d.envoyeeLe)}</Petit>}
+      </View>
 
-      <TitreSection titre="Actions" />
-      {t.type === 'sejour' && <Bouton titre="Créer une proposition" icone="add-circle-outline" onPress={() => router.push(`/agent/proposition/${t.id}`)} />}
-      {t.type === 'vehicule' && <Bouton titre="Remise du véhicule" icone="car-outline" onPress={() => router.push(`/agent/remise/${t.id}`)} />}
-      {t.type === 'visite' && <Bouton titre="Faire la visite de terrain" icone="map-outline" onPress={() => router.push(`/agent/visite/${t.id}`)} />}
-      <Bouton titre="Mettre à jour l'étape" icone="camera-outline" variante={t.type === 'demarche' || t.type === 'aeroport' ? 'principal' : 'secondaire'} onPress={() => router.push(`/agent/etape/${t.id}`)} />
-      <Bouton titre="Message au client" icone="chatbubble-outline" variante="secondaire" onPress={() => router.push(`/agent/conversation/${conversation?.id ?? 'c1'}`)} />
+      <CarteClient demande={d} conversation={`/agent/conversation/${d.id}`} />
+      {d.affectation?.note && <Note ton="marque" texte={`Note ${d.affectation.par ? `de ${d.affectation.par}` : 'du coordinateur'} : ${d.affectation.note}`} />}
+
+      <TitreSection titre={d.services.length > 1 ? 'Services demandés' : 'Ce que le client demande'} />
+      <ServicesDemande demande={d} />
+
+      {aProposer.map((service) => {
+        const enCours = service.propositions.filter((p) => p.statut === 'sent').length;
+        return (
+          <View key={service.id} style={s.bloc}>
+            <TitreSection titre={`${service.devisDetaille ? 'Devis' : 'Propositions'} · ${service.nom}`} />
+            {service.propositions.length === 0 && (
+              <Petit>
+                {service.devisDetaille
+                  ? 'Le client attend votre devis : détaillez chaque prestation, puis vos frais de service.'
+                  : 'Le client attend vos options : proposez un ou plusieurs biens, il choisira.'}
+              </Petit>
+            )}
+            {service.propositions.map((p) => (
+              <CartePropositionEquipe key={p.id} proposition={p} unite={service.unite} onRetirer={() => retirer(p.id)} />
+            ))}
+            {service.aProposer && (
+              <Bouton
+                titre={service.devisDetaille ? (enCours > 0 ? 'Faire un autre devis' : 'Faire le devis') : enCours > 0 ? 'Ajouter une option' : 'Faire une proposition'}
+                icone="add-circle-outline"
+                variante={enCours > 0 ? 'secondaire' : 'principal'}
+                onPress={() => router.push(`/agent/proposition/${d.id}?service=${service.id}`)}
+              />
+            )}
+          </View>
+        );
+      })}
+
+      {m.total > 0 && (
+        <>
+          <TitreSection titre="Déjà chiffré à la commande" />
+          <Carte>
+            <LigneMontant libelle="Prestations" montant={fcfa(m.sousTotal)} />
+            <LigneMontant libelle="Frais de service GSF" montant={fcfa(m.fraisGsf)} />
+            <LigneMontant libelle="Total" montant={fcfa(m.total)} total fort />
+          </Carte>
+        </>
+      )}
 
       <TitreSection titre="Suivi" />
-      <Carte>
-        <FilSuivi etapes={demande?.etapes ?? ETAPES_PAR_DEFAUT} />
-      </Carte>
+      <SuiviEquipe demande={d} />
     </Ecran>
   );
 }
 
 const s = StyleSheet.create({
-  client: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  nom: { fontSize: 15, fontWeight: '600', color: couleurs.texte },
+  statut: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  bloc: { gap: 10 },
 });

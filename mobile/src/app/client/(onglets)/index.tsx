@@ -1,77 +1,100 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Badge, Bouton, Carte, Ecran, Petit, TitreSection } from '@/components/ui';
-import { CATEGORIES, DEMANDES, prixAffiche, SERVICES, type Categorie } from '@/lib/demo';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { CarteDemande } from '@/components/CarteDemande';
+import { Cloche } from '@/components/Cloche';
+import { Bouton, Ecran, Note, Petit, TitreSection } from '@/components/ui';
+import { ICONES, prixAffiche, prixCategorie, useCatalogue } from '@/lib/catalogue';
+import { estTerminee, tonDemande, useLecture, type Demande } from '@/lib/demandes';
+import { illustration } from '@/lib/illustrations';
 import { useSession } from '@/lib/session';
 import { couleurs, rayons } from '@/lib/theme';
 
-/** Maquette client 1 : demandes en cours en haut, puis le catalogue avec un prix indicatif. */
+/**
+ * Maquette client 1 : demande qui attend le client en haut, le catalogue avec un prix indicatif,
+ * puis les demandes en cours. Tout vient de l'API.
+ */
 export default function AccueilClient() {
   const { utilisateur } = useSession();
-  const enCours = DEMANDES.filter((d) => d.couleur !== 'discret');
-  const aTraiter = enCours.find((d) => d.propositions);
+  const { catalogue, chargement, erreur, recharger } = useCatalogue();
+  const { donnees: demandes } = useLecture<Demande[]>('/demandes');
+  const enCours = (demandes ?? []).filter((d) => !estTerminee(d));
+  const aTraiter = enCours.find((d) => tonDemande(d) === 'accent');
 
   return (
-    <Ecran titre={`Bonjour ${utilisateur?.prenom ?? ''}`}>
-      {aTraiter && (
-        <Carte bande={couleurs.accent}>
-          <View style={s.rangee}>
-            <Text style={s.titreCarte}>{aTraiter.titre}</Text>
-            <Badge texte={aTraiter.statut} ton="accent" />
-          </View>
-          <Petit>{aTraiter.resume}</Petit>
-          <Bouton titre="Voir les propositions" petit onPress={() => router.push(`/client/propositions/${aTraiter.id}`)} />
-        </Carte>
-      )}
+    <Ecran titre={`Bonjour ${utilisateur?.prenom ?? ''}`} actionDroite={<Cloche />}>
+      {aTraiter && <CarteDemande demande={aTraiter} numero={false} />}
 
       <TitreSection titre="Nos services" />
-      <View style={s.grille}>
-        <Tuile titre="Résidence meublée" prix={prixAffiche(SERVICES[0])} icone="bed-outline" onPress={() => router.push('/client/service/residence-meublee')} />
-        <Tuile titre="Location de véhicule" prix={prixAffiche(SERVICES[1])} icone="car-outline" onPress={() => router.push('/client/service/location-vehicule')} />
-        <Tuile titre="Accueil à l'aéroport" prix={prixAffiche(SERVICES[2])} icone="airplane-outline" alt onPress={() => router.push('/client/service/accueil-aeroport')} />
-        {(['demarches', 'foncier', 'autre'] as Categorie[]).map((c) => (
-          <Tuile
-            key={c}
-            titre={CATEGORIES[c].nom}
-            prix={CATEGORIES[c].prixIndicatif}
-            icone={CATEGORIES[c].icone as never}
-            alt={c === 'demarches'}
-            onPress={() => router.push(c === 'autre' ? '/client/nouvelle-demande?service=autre-demande' : `/client/categorie/${c}`)}
-          />
-        ))}
-      </View>
+      {erreur && (
+        <>
+          <Note texte={erreur} ton="retard" />
+          <Bouton titre="Réessayer" variante="secondaire" petit onPress={() => void recharger()} />
+        </>
+      )}
+      {chargement && <ActivityIndicator color={couleurs.marque} />}
+      {catalogue && (
+        <View style={s.grille}>
+          {/* Le séjour est mis en avant service par service, les autres catégories en une tuile */}
+          {catalogue.categories.flatMap((c) =>
+            c.slug === 'sejour'
+              ? c.services.map((service) => (
+                  <Tuile
+                    key={service.slug}
+                    titre={service.nom}
+                    prix={prixAffiche(service)}
+                    icone={ICONES[service.slug] ?? ICONES.sejour}
+                    image={illustration(service.slug, c.slug)}
+                    onPress={() => router.push(`/client/service/${service.slug}`)}
+                  />
+                ))
+              : [
+                  <Tuile
+                    key={c.slug}
+                    titre={c.nom}
+                    prix={prixCategorie(c)}
+                    icone={ICONES[c.slug] ?? 'grid-outline'}
+                    image={illustration(c.slug)}
+                    onPress={() =>
+                      router.push(c.services.length === 1 ? `/client/service/${c.services[0].slug}` : `/client/categorie/${c.slug}`)
+                    }
+                  />,
+                ],
+          )}
+        </View>
+      )}
 
-      <TitreSection titre="Mes demandes" action={<Bouton titre="Tout voir" variante="discret" petit onPress={() => router.push('/client/demandes')} />} />
-      {enCours.map((d) => (
-        <Carte key={d.id} onPress={() => router.push(`/client/demande/${d.id}`)}>
-          <View style={s.rangee}>
-            <Text style={s.titreCarte}>{d.titre}</Text>
-            <Badge texte={d.statut} ton={d.couleur === 'accent' ? 'accent' : 'marque'} />
-          </View>
-          <Petit>{d.resume}</Petit>
-        </Carte>
-      ))}
+      <TitreSection titre="Mes demandes" action={<Bouton titre="Tout voir" variante="discret" petit onPress={() => router.navigate('/client/demandes')} />} />
+      {demandes && enCours.length === 0 && <Petit>Aucune demande en cours. Choisissez un service ci-dessus.</Petit>}
+      {enCours
+        .filter((d) => d !== aTraiter)
+        .slice(0, 3)
+        .map((d) => (
+          <CarteDemande key={d.id} demande={d} numero={false} />
+        ))}
     </Ecran>
   );
 }
 
-function Tuile({ titre, prix, icone, alt = false, onPress }: { titre: string; prix: string; icone: React.ComponentProps<typeof Ionicons>['name']; alt?: boolean; onPress: () => void }) {
+function Tuile({ titre, prix, image, icone, onPress }: { titre: string; prix: string; image?: number; icone: React.ComponentProps<typeof Ionicons>['name']; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.tuile, alt && s.tuileAlt, pressed && { opacity: 0.85 }]}>
-      <Ionicons name={icone} size={22} color={alt ? couleurs.accent : couleurs.marque} />
-      <Text style={s.tuileTitre}>{titre}</Text>
-      <Text style={s.tuilePrix}>{prix}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={titre} onPress={onPress} style={({ pressed }) => [s.tuile, pressed && { opacity: 0.85 }]}>
+      {image ? <Image source={image} style={s.tuileImage} contentFit="cover" /> : <View style={[s.tuileImage, s.tuileSansImage]}><Ionicons name={icone} size={28} color={couleurs.marque} /></View>}
+      <View style={s.tuileTexte}>
+        <Text style={s.tuileTitre} numberOfLines={2}>{titre}</Text>
+        <Text style={s.tuilePrix}>{prix}</Text>
+      </View>
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  rangee: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  titreCarte: { fontSize: 16, fontWeight: '600', color: couleurs.texte, flex: 1 },
   grille: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tuile: { width: '48%', flexGrow: 1, minHeight: 96, borderRadius: rayons.moyen, backgroundColor: couleurs.marqueClair, padding: 12, gap: 4, justifyContent: 'flex-end' },
-  tuileAlt: { backgroundColor: couleurs.accentClair },
+  tuile: { width: '48%', flexGrow: 1, borderRadius: rayons.moyen, backgroundColor: couleurs.carte, borderWidth: 1, borderColor: couleurs.bordure, overflow: 'hidden' },
+  tuileImage: { width: '100%', aspectRatio: 16 / 9, backgroundColor: couleurs.marqueClair },
+  tuileSansImage: { alignItems: 'center', justifyContent: 'center' },
+  tuileTexte: { padding: 10, gap: 2 },
   tuileTitre: { fontSize: 14, fontWeight: '600', color: couleurs.texte },
   tuilePrix: { fontSize: 12, color: couleurs.discret },
 });

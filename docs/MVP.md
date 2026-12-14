@@ -55,7 +55,7 @@ Taille des tâches : **S** (moins de 2 jours) · **M** (2 à 5 jours) · **L** (
 | 2.6 | Partenaires, résidences et véhicules (prix partenaire caché, photos) | M |
 | 2.7 | Employés : rôle, compétences, zones | S |
 
-### Lot 3 — App client : commander
+### Lot 3 — App client : commander · **en cours** (3.1 à 3.3 faites le 13/12/2026, « Mes biens » sans les documents)
 | # | Tâche | Taille |
 |---|---|---|
 | 3.1 | Accueil : demandes en cours et catalogue avec prix indicatifs | M |
@@ -64,7 +64,7 @@ Taille des tâches : **S** (moins de 2 jours) · **M** (2 à 5 jours) · **L** (
 | 3.4 | « Mes biens » : enregistrer un terrain et ses documents | M |
 | 3.5 | Pièces à fournir et procuration signée dans l'app | M |
 
-### Lot 4 — Affectation et traitement
+### Lot 4 — Affectation et traitement · **terminé le 14/12/2026** (4.1 et 4.2 le 13/12, 4.3 à 4.6 et l'affectation dans le back-office le 14/12 ; la haute saison n'est pas encore appliquée aux prix)
 | # | Tâche | Taille |
 |---|---|---|
 | 4.1 | Coordinateur, back-office et app : demandes à affecter, agents suggérés, note, réaffectation | M |
@@ -90,8 +90,8 @@ Taille des tâches : **S** (moins de 2 jours) · **M** (2 à 5 jours) · **L** (
 | 6.1 | Agent : mise à jour d'étape avec photos et commentaire, visible ou non par le client | M |
 | 6.2 | Envoi des photos et mises à jour hors réseau, parties au retour de la connexion | L |
 | 6.3 | Client : fil de suivi daté avec preuves | M |
-| 6.4 | Messagerie par demande, en temps réel (Reverb), avec photos | L |
-| 6.5 | Notifications push (Expo) et email (Resend) | M |
+| 6.4 | Messagerie par demande : **texte dans l'app fait le 14/12** (client, agent affecté, coordinateur ; relue toutes les 8 s) ; restent temps réel (Reverb), photos et notes vocales | L |
+| 6.5 | Notifications : **dans l'app faites le 14/12** (cloche et liste, à chaque étape visible du client) ; restent push (Expo, version de test hors Expo Go) et email (Resend) | M |
 | 6.6 | Back-office : fiche demande complète avec notes internes | M |
 
 ### Lot 7 — Terrain

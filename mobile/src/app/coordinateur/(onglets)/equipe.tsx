@@ -1,30 +1,32 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Avatar, Badge, Carte, Ecran, Petit } from '@/components/ui';
-import { CATEGORIES, EQUIPE } from '@/lib/demo';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Avatar, Badge, Carte, Ecran, Note, Petit } from '@/components/ui';
+import { useLecture } from '@/lib/demandes';
+import type { AgentEquipe } from '@/lib/equipe';
 import { couleurs } from '@/lib/theme';
 
-/** L'équipe : agents et géomètres du cabinet, leur charge et leur zone. */
+/** L'équipe : agents et géomètres du cabinet, leur charge, leurs compétences et leurs zones. */
 export default function Equipe() {
-  const trie = [...EQUIPE].sort((a, b) => Number(b.disponible) - Number(a.disponible) || a.dossiers - b.dossiers);
+  const { donnees: agents, erreur } = useLecture<AgentEquipe[]>('/equipe/agents');
 
   return (
-    <Ecran titre="Équipe" sousTitre={`${EQUIPE.filter((e) => e.disponible).length} agents disponibles`}>
-      {trie.map((e) => (
-        <Carte key={e.id} style={!e.disponible && { opacity: 0.6 }}>
+    <Ecran titre="Équipe" sousTitre={agents ? `${agents.length} agent${agents.length > 1 ? 's' : ''} actif${agents.length > 1 ? 's' : ''}` : undefined}>
+      {erreur && <Note texte={erreur} ton="retard" />}
+      {!agents && !erreur && <ActivityIndicator color={couleurs.marque} />}
+      {agents && agents.length === 0 && <Petit>Aucun agent actif. Les comptes de l'équipe se créent dans le back-office.</Petit>}
+      {agents?.map((a) => (
+        <Carte key={a.id}>
           <View style={s.ligne}>
-            <Avatar nom={e.nom} />
+            <Avatar nom={a.nom} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={s.nom}>{e.nom}</Text>
-              <Petit>{e.poste}</Petit>
+              <Text style={s.nom}>{a.nom}</Text>
+              <Petit>{a.poste}</Petit>
             </View>
-            {e.disponible ? <Badge texte={`${e.dossiers} dossiers`} ton={e.dossiers >= 7 ? 'accent' : 'marque'} /> : <Badge texte="Absent" ton="neutre" />}
+            <Badge texte={`${a.dossiers} dossier${a.dossiers > 1 ? 's' : ''}`} ton={a.dossiers >= 7 ? 'accent' : 'marque'} />
           </View>
-          <Petit>
-            {e.competences.map((c) => CATEGORIES[c].nom).join(', ')} · {e.zone}
-          </Petit>
+          <Petit>{[a.competences.map((c) => c.nom).join(', '), a.zones.join(', ')].filter(Boolean).join(' · ') || 'Ni compétence ni zone renseignée'}</Petit>
         </Carte>
       ))}
-      <Petit style={{ textAlign: 'center' }}>Pour réaffecter une demande en cours, ouvrez-la depuis le back-office ou les messages.</Petit>
+      <Petit style={{ textAlign: 'center' }}>Pour réaffecter une demande, ouvrez-la dans l'onglet « Demandes ».</Petit>
     </Ecran>
   );
 }

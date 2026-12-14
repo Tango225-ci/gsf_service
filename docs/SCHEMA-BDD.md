@@ -120,7 +120,7 @@ Documents du terrain (plan, attestation, ACD…) : table **Attachment**, rattach
 ## 3. Catalogue
 
 ### ServiceCategory
-`name` (Séjour et mobilité, Démarches administratives, Foncier, Autre demande), `order`.
+`name` (Séjour et mobilité, Démarches administratives, Foncier, Autre demande), `slug` (unique : sejour, demarches, foncier, autre ; sert à l'app), `order`.
 
 ### Service
 | Champ | Type | Notes |
@@ -144,7 +144,7 @@ Les champs du formulaire de demande, propres à chaque service.
 |---|---|---|
 | serviceId | → Service | |
 | key, label, helpText | texte | |
-| type | `TEXT` \| `NUMBER` \| `DATE` \| `DATE_RANGE` \| `SELECT` \| `MULTI_SELECT` \| `FILE` \| `FLIGHT` \| `ZONE` \| `ASSET` | |
+| type | `TEXT` \| `NUMBER` \| `DATE` \| `DATE_RANGE` \| `SELECT` \| `MULTI_SELECT` \| `FILE` \| `FLIGHT` \| `ZONE` \| `ASSET` \| `PEOPLE` | `PEOPLE` : nombre d'adultes (au moins 1) et d'enfants |
 | required | booléen | |
 | options | JSON | Choix des listes |
 | order | entier | |
@@ -168,7 +168,7 @@ Une formule de prix (berline, SUV, zone…).
 | serviceId | → Service | |
 | label | texte | Ex. Berline |
 | capacity | texte, optionnel | Ex. 1 à 3 pers. |
-| zoneId | → Zone, optionnel | Prix de la visite de terrain selon la zone |
+| zoneId | → Zone, optionnel | Formule réservée à une zone (inutilisé pour l'instant : la visite de terrain est sur devis) |
 | clientPrice | entier | |
 | internalCost | entier, optionnel 👁‍🗨 | La marge se calcule : prix client − coût interne |
 | active | booléen | |
@@ -285,13 +285,17 @@ Une option envoyée par l'agent (résidence, véhicule) ou un devis.
 | createdById | → Employee | |
 | label | texte | Option A, Option B, Devis |
 | propertyId / vehicleId | → PartnerProperty / PartnerVehicle, optionnels | |
+| vehicleBrand, vehicleSeries | textes, optionnels | Véhicule hors partenaire : marque (liste des marques du marché, `App\Support\VehicleBrands`) et série (ex. RAV4 2021) |
+| zoneId, address | → Zone, texte, optionnels | Résidence hors partenaire : lieu (conforme au lieu choisi par le client) et localisation (quartier, rue, repère) |
+| mapUrl | texte, optionnel | Résidence : lien de carte (Google Maps…) |
+| photos | → Attachment (kind `photo`), 0 à 8 | Photos du bien, envoyées par l'agent, visibles du client de la demande |
 | description | texte | |
 | unitPrice, quantity, total | entiers | |
 | partnerCost | entier, optionnel 👁‍🗨 | |
 | serviceFee | entier | Frais de service GSF fixés par l'agent selon le volume de la prestation |
 | depositPercent | entier | Modifiable par l'agent |
 | validUntil | date | |
-| status | `SENT` \| `ACCEPTED` \| `DECLINED` \| `EXPIRED` | |
+| status | `SENT` \| `ACCEPTED` \| `DECLINED` \| `EXPIRED` \| `WITHDRAWN` | `WITHDRAWN` : retirée par l'agent avant l'acceptation, gardée dans l'historique. `DECLINED` : écartée quand le client en accepte une autre pour la même prestation. Une proposition `SENT` dont `validUntil` est passée ne peut plus être acceptée |
 
 ### ProposalLine
 Lignes d'un devis. `proposalId`, `label`, `kind` (`SERVICE` \| `OPTION` \| `OFFICIAL_FEE`), `amount`.
@@ -383,7 +387,7 @@ Une demande entièrement à prix fixe saute les statuts Recherche, Propositions 
 | Table | Contenu |
 |---|---|
 | **Review** | Avis de fin de demande : `requestId`, `clientId`, `agentId`, `rating` (1 à 5), `comment` |
-| **Notification** | `userId`, `channel` (`PUSH` \| `WHATSAPP` \| `SMS` \| `EMAIL`), `template`, `payload`, `sentAt`, `readAt` |
+| **Notification** | Table standard `notifications` de Laravel (canal `database`) : `notifiableId` (User), `type`, `data` (`request_id`, `number`, `title`, `event_id`, `text`), `readAt`. Créée pour chaque événement du suivi visible du client dont il n'est pas l'auteur. Push (Expo) et email s'ajouteront à la même notification |
 | **AuditLog** | Journal de toutes les actions : `actorId`, `action`, `entityType`, `entityId`, `before`, `after`, `ip`, `at` |
 | **Setting** | Paramètres globaux : acompte par défaut (30 %), taux de change EUR / USD / CAD |
 

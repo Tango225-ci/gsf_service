@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE3D6"/>
+      <stop offset="1" stop-color="#FFF8F3"/>
+    </linearGradient>
+    <linearGradient id="lagune" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9FD3DB"/>
+      <stop offset="1" stop-color="#6FB7C4"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#ciel)"/>
+  <circle cx="520" cy="80" r="42" fill="#F42409" opacity="0.85"/>
+  <path d="M0 230 Q160 205 320 222 T640 214 L640 260 L0 260 Z" fill="url(#lagune)"/>
+  <path d="M0 255 L640 255 L640 360 L0 360 Z" fill="#E9DCC8"/>
+  <path d="M0 300 Q200 285 420 300 T640 296 L640 360 L0 360 Z" fill="#D9C6AA"/>
+  <!-- Villa -->
+  <rect x="190" y="150" width="250" height="125" fill="#FFFFFF"/>
+  <rect x="300" y="105" width="140" height="70" fill="#FFFFFF"/>
+  <rect x="180" y="140" width="270" height="12" fill="#111111"/>
+  <rect x="290" y="96" width="160" height="12" fill="#D91F07"/>
+  <rect x="210" y="175" width="60" height="45" rx="3" fill="#2B2B2B"/>
+  <rect x="215" y="180" width="23" height="35" fill="#5C6B73"/>
+  <rect x="242" y="180" width="23" height="35" fill="#5C6B73"/>
+  <rect x="320" y="120" width="100" height="30" rx="3" fill="#2B2B2B"/>
+  <rect x="290" y="190" width="40" height="85" rx="3" fill="#D91F07"/>
+  <circle cx="321" cy="235" r="3" fill="#FFFFFF"/>
+  <rect x="350" y="175" width="70" height="45" rx="3" fill="#2B2B2B"/>
+  <rect x="355" y="180" width="60" height="35" fill="#5C6B73"/>
+  <rect x="180" y="272" width="270" height="8" fill="#BFAE95"/>
+  <!-- Piscine -->
+  <rect x="455" y="282" width="120" height="26" rx="13" fill="#7CC3CF" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- Palmier -->
+  <path d="M110 300 C112 250 118 200 132 150" stroke="#7A5A3A" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M132 150 C100 130 70 140 50 165 C85 150 110 152 132 150 Z" fill="#2E8B57"/>
+  <path d="M132 150 C120 115 95 100 70 100 C100 115 118 130 132 150 Z" fill="#3BA36A"/>
+  <path d="M132 150 C150 115 180 105 205 110 C175 120 152 132 132 150 Z" fill="#2E8B57"/>
+  <path d="M132 150 C165 140 195 150 210 175 C180 160 155 155 132 150 Z" fill="#3BA36A"/>
+  <path d="M132 150 C135 120 130 100 120 85 C140 100 142 125 132 150 Z" fill="#46B477"/>
+  <ellipse cx="110" cy="302" rx="40" ry="6" fill="#C9B596"/>
+  <!-- Buisson -->
+  <circle cx="470" cy="262" r="18" fill="#3BA36A"/>
+  <circle cx="492" cy="258" r="22" fill="#2E8B57"/>
+  <circle cx="515" cy="265" r="15" fill="#46B477"/>
+</svg>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PricingMode;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -104,5 +105,36 @@ class ServiceRequestItem extends Model
     public function inspections(): HasMany
     {
         return $this->hasMany(Inspection::class);
+    }
+
+    /**
+     * Le prix de cette prestation vient d'une proposition de l'agent : service « À partir de »
+     * ou « Sur devis », ou option qui fait passer sur devis.
+     */
+    public function needsProposal(): bool
+    {
+        return $this->service->pricing_mode->needsProposal() || $this->switchedToQuote();
+    }
+
+    /**
+     * L'agent envoie un devis détaillé, ligne par ligne (service « Sur devis » ou option qui y fait passer),
+     * plutôt que des options au choix avec un prix unitaire.
+     */
+    public function needsDetailedQuote(): bool
+    {
+        return $this->service->pricing_mode === PricingMode::Quote || $this->switchedToQuote();
+    }
+
+    /**
+     * Encore à proposer ou à choisir : aucune proposition n'a été acceptée.
+     */
+    public function awaitsProposal(): bool
+    {
+        return $this->accepted_proposal_id === null && $this->needsProposal();
+    }
+
+    private function switchedToQuote(): bool
+    {
+        return $this->selectedOptions->contains(fn (ServiceOption $option): bool => $option->kind === 'switch_to_quote');
     }
 }

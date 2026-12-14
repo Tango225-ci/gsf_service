@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3EE"/>
+      <stop offset="1" stop-color="#FBDCD2"/>
+    </linearGradient>
+    <linearGradient id="cloche" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B81A06"/>
+      <stop offset="0.45" stop-color="#F42409"/>
+      <stop offset="1" stop-color="#B81A06"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#fond)"/>
+  <circle cx="320" cy="190" r="150" fill="#FFFFFF" opacity="0.55"/>
+  <!-- Comptoir -->
+  <rect x="0" y="285" width="640" height="75" fill="#2B2B2B"/>
+  <rect x="0" y="278" width="640" height="10" fill="#111111"/>
+  <!-- Cloche de conciergerie -->
+  <ellipse cx="320" cy="282" rx="120" ry="12" fill="#000000" opacity="0.25"/>
+  <rect x="200" y="258" width="240" height="22" rx="8" fill="#111111"/>
+  <path d="M225 258 Q225 150 320 150 Q415 150 415 258 Z" fill="url(#cloche)"/>
+  <path d="M255 235 Q258 185 300 172" stroke="#FFFFFF" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.5"/>
+  <rect x="312" y="126" width="16" height="26" rx="4" fill="#111111"/>
+  <ellipse cx="320" cy="124" rx="22" ry="8" fill="#111111"/>
+  <!-- Étincelles -->
+  <g fill="#D91F07">
+    <path d="M150 120 L156 138 L174 144 L156 150 L150 168 L144 150 L126 144 L144 138 Z"/>
+    <path d="M490 90 L494 102 L506 106 L494 110 L490 122 L486 110 L474 106 L486 102 Z"/>
+  </g>
+  <g fill="#111111">
+    <path d="M520 190 L523 199 L532 202 L523 205 L520 214 L517 205 L508 202 L517 199 Z"/>
+    <path d="M110 220 L113 229 L122 232 L113 235 L110 244 L107 235 L98 232 L107 229 Z"/>
+  </g>
+  <!-- Bulle -->
+  <path d="M440 60 h120 a16 16 0 0 1 16 16 v40 a16 16 0 0 1 -16 16 h-80 l-22 20 l4 -20 h-22 a16 16 0 0 1 -16 -16 v-40 a16 16 0 0 1 16 -16 z" fill="#FFFFFF" stroke="#E2E2E2" stroke-width="2"/>
+  <circle cx="470" cy="96" r="7" fill="#D91F07"/>
+  <circle cx="500" cy="96" r="7" fill="#D91F07"/>
+  <circle cx="530" cy="96" r="7" fill="#D91F07"/>
+</svg>

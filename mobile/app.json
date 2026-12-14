@@ -33,7 +33,14 @@
           "imageWidth": 220
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GSF Service utilise vos photos pour les joindre à une proposition ou à un suivi.",
+          "cameraPermission": "GSF Service utilise l'appareil photo pour photographier un bien, un véhicule ou un terrain."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

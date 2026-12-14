@@ -95,6 +95,16 @@ class ServiceRequest extends Model
     }
 
     /**
+     * Dernier message du fil, pour la liste des conversations.
+     *
+     * @return HasOne<Message, $this>
+     */
+    public function lastMessage(): HasOne
+    {
+        return $this->hasOne(Message::class)->latestOfMany('created_at');
+    }
+
+    /**
      * Notes du back-office, jamais envoyées à l'app client.
      *
      * @return HasMany<InternalNote, $this>

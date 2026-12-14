@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
@@ -46,6 +47,16 @@ class ClientAsset extends Model
     public function zone(): BelongsTo
     {
         return $this->belongsTo(Zone::class);
+    }
+
+    /**
+     * Prestations (demandes) qui portent sur ce terrain.
+     *
+     * @return HasMany<ServiceRequestItem, $this>
+     */
+    public function requestItems(): HasMany
+    {
+        return $this->hasMany(ServiceRequestItem::class);
     }
 
     /**

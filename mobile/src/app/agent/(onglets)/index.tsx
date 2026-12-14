@@ -1,42 +1,53 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { Badge, Carte, Ecran, Ligne, Petit, Puce, Puces, type Ton } from '@/components/ui';
-import { TACHES, type Tache } from '@/lib/demo';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { Cloche } from '@/components/Cloche';
+import { Badge, Carte, Ecran, Ligne, Note, Petit, Puce, Puces } from '@/components/ui';
+import { useLecture } from '@/lib/demandes';
+import { ORDRE_URGENCES, resumeEquipe, urgence, URGENCES, type DemandeEquipe, type Urgence } from '@/lib/equipe';
 import { useSession } from '@/lib/session';
 import { couleurs } from '@/lib/theme';
 
-const URGENCES: Record<Tache['urgence'], { ton: Ton; couleur: string }> = {
-  retard: { ton: 'retard', couleur: couleurs.retard },
-  aujourdhui: { ton: 'accent', couleur: couleurs.accent },
-  normal: { ton: 'marque', couleur: couleurs.marque },
-  nouvelle: { ton: 'neutre', couleur: couleurs.bordure },
-};
-
-/** Maquette agent 1 : mes tâches, triées par urgence (retards, rendez-vous du jour, nouvelles demandes). */
+/** Maquette agent 1 : les demandes qui me sont affectées, triées par urgence. */
 export default function TachesAgent() {
   const { utilisateur } = useSession();
-  const [filtre, setFiltre] = useState<'tout' | 'retard' | 'nouvelle'>('tout');
-  const liste = TACHES.filter((t) => filtre === 'tout' || t.urgence === filtre);
-  const nb = (u: Tache['urgence']) => TACHES.filter((t) => t.urgence === u).length;
+  const { donnees, erreur } = useLecture<DemandeEquipe[]>('/equipe/demandes');
+  const [filtre, setFiltre] = useState<'tout' | Urgence>('tout');
+
+  const taches = (donnees ?? [])
+    .map((d) => ({ d, ...urgence(d) }))
+    // Tri stable : le serveur envoie déjà l'échéance la plus proche en premier
+    .sort((a, b) => ORDRE_URGENCES.indexOf(a.urgence) - ORDRE_URGENCES.indexOf(b.urgence));
+  const nb = (u: Urgence) => taches.filter((t) => t.urgence === u).length;
+  const liste = taches.filter((t) => filtre === 'tout' || t.urgence === filtre);
 
   return (
-    <Ecran titre="Mes tâches" sousTitre={`Bonjour ${utilisateur?.prenom ?? ''} · ${TACHES.length} demandes affectées`}>
+    <Ecran
+      titre="Mes tâches"
+      actionDroite={<Cloche base="/agent" />}
+      sousTitre={`Bonjour ${utilisateur?.prenom ?? ''}${donnees ? ` · ${taches.length} demande${taches.length > 1 ? 's' : ''} affectée${taches.length > 1 ? 's' : ''}` : ''}`}
+    >
       <Puces>
-        <Puce libelle={`Tout · ${TACHES.length}`} actif={filtre === 'tout'} onPress={() => setFiltre('tout')} />
-        <Puce libelle={`En retard · ${nb('retard')}`} actif={filtre === 'retard'} onPress={() => setFiltre('retard')} />
-        <Puce libelle={`Nouvelles · ${nb('nouvelle')}`} actif={filtre === 'nouvelle'} onPress={() => setFiltre('nouvelle')} />
+        <Puce libelle={`Tout · ${taches.length}`} actif={filtre === 'tout'} onPress={() => setFiltre('tout')} />
+        {ORDRE_URGENCES.filter((u) => nb(u) > 0).map((u) => (
+          <Puce key={u} libelle={`${URGENCES[u].libelle} · ${nb(u)}`} actif={filtre === u} onPress={() => setFiltre(u)} />
+        ))}
       </Puces>
-      {liste.map((t) => (
-        <Carte key={t.id} bande={URGENCES[t.urgence].couleur} onPress={() => router.push(`/agent/tache/${t.id}`)}>
+
+      {erreur && <Note texte={erreur} ton="retard" />}
+      {!donnees && !erreur && <ActivityIndicator color={couleurs.marque} />}
+      {donnees && liste.length === 0 && (
+        <Petit>{taches.length === 0 ? 'Aucune demande ne vous est affectée pour le moment. Le coordinateur vous préviendra.' : 'Aucune demande dans ce filtre.'}</Petit>
+      )}
+
+      {liste.map(({ d, urgence: u, badge }) => (
+        <Carte key={d.id} bande={URGENCES[u].couleur} onPress={() => router.push(`/agent/tache/${d.id}`)}>
           <Ligne>
-            <Text style={s.titre}>{t.titre}</Text>
-            <Badge texte={t.badge} ton={URGENCES[t.urgence].ton} />
+            <Text style={s.titre}>{d.titre}</Text>
+            <Badge texte={badge} ton={URGENCES[u].ton} />
           </Ligne>
-          <Petit>
-            {t.numero} · {t.detail}
-          </Petit>
-          {t.sousDetail && <Petit style={t.urgence === 'retard' ? { color: couleurs.retard } : undefined}>{t.sousDetail}</Petit>}
+          <Petit>{resumeEquipe(d)}</Petit>
+          <Petit style={s.numero}>{d.numero}</Petit>
         </Carte>
       ))}
     </Ecran>
@@ -45,4 +56,5 @@ export default function TachesAgent() {
 
 const s = StyleSheet.create({
   titre: { fontSize: 16, fontWeight: '600', color: couleurs.texte, flex: 1 },
+  numero: { fontFamily: 'monospace', fontSize: 12 },
 });

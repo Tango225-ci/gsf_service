@@ -148,6 +148,11 @@ const TONS = {
   marque: { fond: couleurs.marqueClair, texte: couleurs.marque },
   accent: { fond: couleurs.accentClair, texte: couleurs.accent },
   retard: { fond: couleurs.retardClair, texte: couleurs.retard },
+  ok: { fond: couleurs.okClair, texte: couleurs.ok },
+  urgRetard: { fond: couleurs.urgRetardClair, texte: couleurs.urgRetard },
+  urgUrgente: { fond: couleurs.urgUrgenteClair, texte: couleurs.urgUrgente },
+  urgProche: { fond: couleurs.urgProcheClair, texte: couleurs.urgProche },
+  urgNouvelle: { fond: couleurs.urgNouvelleClair, texte: couleurs.urgNouvelle },
   neutre: { fond: couleurs.fond, texte: couleurs.discret },
 };
 export type Ton = keyof typeof TONS;

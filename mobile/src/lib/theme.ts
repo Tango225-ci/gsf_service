@@ -18,6 +18,16 @@ export const couleurs = {
   accent: '#111111',
   accentClair: '#EBEBEB',
   ok: '#1E7A4F',
+  okClair: '#E6F4EC',
+  // Urgence des demandes pour l'équipe : une couleur par situation (lib/equipe.ts)
+  urgRetard: '#B42318',
+  urgRetardClair: '#FEE4E2',
+  urgUrgente: '#C2410C',
+  urgUrgenteClair: '#FFEDD5',
+  urgProche: '#A16207',
+  urgProcheClair: '#FEF3C7',
+  urgNouvelle: '#1D4ED8',
+  urgNouvelleClair: '#DBEAFE',
   attention: '#A15C07',
   // Retards en ambre foncé, pour ne pas se confondre avec le rouge de la marque
   retard: '#A15C07',

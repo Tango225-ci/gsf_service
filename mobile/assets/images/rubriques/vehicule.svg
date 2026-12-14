@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE7DC"/>
+      <stop offset="1" stop-color="#FFF8F3"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#ciel)"/>
+  <circle cx="110" cy="85" r="36" fill="#F42409" opacity="0.8"/>
+  <!-- Silhouette de ville -->
+  <g fill="#E3D3CB">
+    <rect x="230" y="110" width="44" height="150"/>
+    <rect x="282" y="70" width="38" height="190"/>
+    <rect x="328" y="125" width="52" height="135"/>
+    <rect x="388" y="90" width="34" height="170"/>
+    <rect x="430" y="140" width="60" height="120"/>
+    <rect x="498" y="115" width="40" height="145"/>
+    <rect x="160" y="150" width="62" height="110"/>
+    <rect x="40" y="170" width="70" height="90"/>
+    <rect x="545" y="160" width="70" height="100"/>
+  </g>
+  <path d="M298 70 L301 40 L304 70 Z" fill="#E3D3CB"/>
+  <g fill="#FFFFFF" opacity="0.7">
+    <rect x="290" y="85" width="8" height="10"/><rect x="306" y="85" width="8" height="10"/>
+    <rect x="290" y="105" width="8" height="10"/><rect x="306" y="105" width="8" height="10"/>
+    <rect x="290" y="125" width="8" height="10"/><rect x="306" y="125" width="8" height="10"/>
+    <rect x="395" y="105" width="8" height="10"/><rect x="410" y="105" width="8" height="10"/>
+    <rect x="395" y="125" width="8" height="10"/><rect x="410" y="125" width="8" height="10"/>
+  </g>
+  <!-- Route -->
+  <rect x="0" y="255" width="640" height="105" fill="#3A3A3A"/>
+  <rect x="0" y="250" width="640" height="8" fill="#BDBDBD"/>
+  <g fill="#FFFFFF">
+    <rect x="20" y="315" width="60" height="6" rx="3"/><rect x="130" y="315" width="60" height="6" rx="3"/>
+    <rect x="240" y="315" width="60" height="6" rx="3"/><rect x="350" y="315" width="60" height="6" rx="3"/>
+    <rect x="460" y="315" width="60" height="6" rx="3"/><rect x="570" y="315" width="60" height="6" rx="3"/>
+  </g>
+  <!-- Véhicule (SUV) -->
+  <ellipse cx="320" cy="300" rx="175" ry="10" fill="#000000" opacity="0.25"/>
+  <path d="M150 280 L150 238 Q150 222 168 220 L215 214 L262 172 Q270 165 285 165 L420 165 Q436 165 446 175 L486 214 L500 216 Q512 218 512 232 L512 280 Z" fill="#D91F07"/>
+  <path d="M272 178 L238 214 L340 214 L340 178 Z" fill="#2B2B2B"/>
+  <path d="M352 178 L352 214 L470 214 L436 182 Q432 178 424 178 Z" fill="#2B2B2B"/>
+  <rect x="150" y="248" width="362" height="10" fill="#A81805"/>
+  <rect x="495" y="228" width="14" height="10" rx="3" fill="#FFE9A8"/>
+  <rect x="152" y="230" width="10" height="9" rx="2" fill="#FF6B57"/>
+  <rect x="300" y="224" width="22" height="5" rx="2" fill="#111111"/>
+  <rect x="400" y="224" width="22" height="5" rx="2" fill="#111111"/>
+  <circle cx="222" cy="282" r="30" fill="#111111"/>
+  <circle cx="222" cy="282" r="13" fill="#9A9A9A"/>
+  <circle cx="432" cy="282" r="30" fill="#111111"/>
+  <circle cx="432" cy="282" r="13" fill="#9A9A9A"/>
+  <!-- Palmiers -->
+  <path d="M590 252 C592 220 596 195 604 170" stroke="#7A5A3A" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M604 170 C585 158 565 162 552 178 C575 170 590 170 604 170 Z M604 170 C615 150 635 146 640 150 L640 165 C628 163 615 165 604 170 Z M604 170 C600 150 590 140 578 138 C595 150 600 160 604 170 Z" fill="#2E8B57"/>
+</svg>

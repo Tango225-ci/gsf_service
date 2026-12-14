@@ -19,8 +19,9 @@ class CatalogSeeder extends Seeder
     public function run(): void
     {
         $categories = [];
-        foreach (['Séjour et mobilité', 'Démarches administratives', 'Foncier', 'Autre demande'] as $ordre => $nom) {
-            $categories[$nom] = ServiceCategory::query()->firstOrCreate(['name' => $nom], ['sort_order' => $ordre]);
+        $noms = ['sejour' => 'Séjour et mobilité', 'demarches' => 'Démarches administratives', 'foncier' => 'Foncier', 'autre' => 'Autre demande'];
+        foreach (array_keys($noms) as $ordre => $slug) {
+            $categories[$noms[$slug]] = ServiceCategory::query()->updateOrCreate(['slug' => $slug], ['name' => $noms[$slug], 'sort_order' => $ordre]);
         }
 
         foreach ($this->services() as $ordre => $donnees) {
@@ -39,6 +40,15 @@ class CatalogSeeder extends Seeder
                 'sort_order' => $ordre,
             ]);
 
+            // Les champs du formulaire suivent toujours ce fichier ; le reste n'est créé qu'une fois
+            foreach ($donnees['champs'] ?? [] as $rang => [$cle, $libelle, $type, $requis, $options]) {
+                $service->fields()->updateOrCreate(['key' => $cle], [
+                    'label' => $libelle, 'type' => $type, 'required' => $requis,
+                    'options' => $options, 'sort_order' => $rang,
+                ]);
+            }
+            $service->fields()->whereNotIn('key', array_column($donnees['champs'] ?? [], 0))->delete();
+
             if ($service->wasRecentlyCreated) {
                 $this->ajouterDetails($service, $donnees);
             }
@@ -50,12 +60,6 @@ class CatalogSeeder extends Seeder
      */
     private function ajouterDetails(Service $service, array $donnees): void
     {
-        foreach ($donnees['champs'] ?? [] as $ordre => [$cle, $libelle, $type, $requis, $options]) {
-            $service->fields()->create([
-                'key' => $cle, 'label' => $libelle, 'type' => $type, 'required' => $requis,
-                'options' => $options, 'sort_order' => $ordre,
-            ]);
-        }
 
         foreach ($donnees['etapes'] ?? [] as $ordre => $etape) {
             $service->steps()->create(['name' => $etape, 'sort_order' => $ordre]);
@@ -92,11 +96,11 @@ class CatalogSeeder extends Seeder
                 'mode' => PricingMode::From, 'unite' => PricingUnit::Night, 'des' => 35000,
                 'champs' => [
                     $datesSejour,
-                    ['lieu', 'Lieu souhaité', 'text', true, null],
-                    ['voyageurs', 'Voyageurs', 'text', true, null],
+                    ['lieu', 'Lieu souhaité', 'zone', true, null],
+                    ['occupants', 'Occupants', 'people', true, null],
                     ['chambres', 'Chambres', 'select', false, ['1', '2', '3', '4 et plus']],
                     ['equipements', 'Équipements souhaités', 'multi_select', false, ['Climatisation', 'Groupe électrogène', 'Piscine', 'Gardien']],
-                    ['budget', 'Budget par nuit', 'text', false, null],
+                    ['budget', 'Budget par nuit', 'select', false, ['35 000 à 50 000 F', '50 000 à 75 000 F', '75 000 à 100 000 F', 'Plus de 100 000 F']],
                 ],
                 'etapes' => ['Ménage et état des lieux', 'Remise des clés', 'Séjour', 'État des lieux de sortie'],
             ],
@@ -107,8 +111,10 @@ class CatalogSeeder extends Seeder
                 'champs' => [
                     $datesSejour,
                     ['chauffeur', 'Avec chauffeur', 'select', true, ['Oui', 'Non']],
-                    ['remise', 'Lieu de remise', 'text', true, null],
+                    ['remise', 'Lieu de remise', 'zone', true, null],
+                    ['adresse_remise', 'Adresse ou repère de remise', 'text', false, null],
                     ['categorie', 'Type de véhicule', 'select', false, ['Berline', 'SUV', 'Minibus']],
+                    ['budget', 'Budget par jour', 'select', false, ['25 000 à 40 000 F', '40 000 à 60 000 F', '60 000 à 90 000 F', 'Plus de 90 000 F']],
                 ],
                 'etapes' => ['Préparation du véhicule', 'Remise du véhicule', 'Location en cours', 'Retour du véhicule'],
             ],
@@ -120,7 +126,7 @@ class CatalogSeeder extends Seeder
                 'champs' => [
                     ['vol', 'Numéro de vol', 'flight', true, null],
                     ['arrivee', "Date et heure d'arrivée", 'date', true, null],
-                    ['passagers', 'Passagers', 'number', true, null],
+                    ['voyageurs', 'Voyageurs', 'people', true, null],
                     ['destination', 'Adresse de destination', 'text', true, null],
                 ],
                 'etapes' => ['Suivi du vol', "Accueil à l'aéroport", 'Dépôt au logement'],
@@ -182,15 +188,14 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'visite-terrain', 'categorie' => 'Foncier', 'nom' => 'Visite de terrain',
-                'description' => 'Un géomètre du cabinet GSF visite votre terrain : photos, vidéo, position GPS et rapport.',
-                'mode' => PricingMode::Fixed, 'des' => 30000, 'frais_gsf' => 5000,
-                'champs' => [['terrain', 'Terrain', 'asset', true, null]],
-                'etapes' => ['Visite planifiée', 'Visite effectuée', 'Rapport envoyé'],
-                'formules' => [
-                    ['Abidjan', null, 30000, 15000, 'Abidjan'],
-                    ['Bingerville', null, 35000, 18000, 'Bingerville'],
-                    ['Grand-Bassam', null, 40000, 20000, 'Grand-Bassam'],
+                'description' => 'Un géomètre du cabinet GSF visite votre terrain. Dites ce que vous voulez : GSF vous envoie son tarif, et la visite est planifiée dès votre accord.',
+                'mode' => PricingMode::Quote,
+                'champs' => [
+                    ['terrain', 'Terrain', 'asset', true, null],
+                    ['prestations', 'Ce que vous souhaitez', 'multi_select', true, ['Photos', 'Vidéo', 'Vue aérienne par drone', 'Position GPS', 'Contrôle des bornes', 'Rapport écrit']],
+                    ['precisions', 'Précisions pour le géomètre', 'text', false, null],
                 ],
+                'etapes' => ['Visite planifiée', 'Visite effectuée', 'Rapport envoyé'],
             ],
             [
                 'slug' => 'verification-fonciere', 'categorie' => 'Foncier', 'nom' => 'Vérification foncière',

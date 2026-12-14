@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE6DA"/>
+      <stop offset="1" stop-color="#FFF8F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#ciel)"/>
+  <circle cx="540" cy="70" r="34" fill="#F42409" opacity="0.8"/>
+  <!-- Collines -->
+  <path d="M0 170 Q120 120 260 160 T520 150 T640 140 L640 360 L0 360 Z" fill="#9CCB86"/>
+  <path d="M0 200 Q160 165 330 195 T640 185 L640 360 L0 360 Z" fill="#7DB86B"/>
+  <!-- Parcelle -->
+  <path d="M120 230 L420 205 L520 300 L150 335 Z" fill="#C9A66B"/>
+  <path d="M120 230 L420 205 L520 300 L150 335 Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8"/>
+  <!-- Bornes -->
+  <g>
+    <rect x="113" y="214" width="14" height="20" fill="#D91F07"/><rect x="113" y="210" width="14" height="6" fill="#FFFFFF"/>
+    <rect x="413" y="189" width="14" height="20" fill="#D91F07"/><rect x="413" y="185" width="14" height="6" fill="#FFFFFF"/>
+    <rect x="513" y="284" width="14" height="20" fill="#D91F07"/><rect x="513" y="280" width="14" height="6" fill="#FFFFFF"/>
+    <rect x="143" y="319" width="14" height="20" fill="#D91F07"/><rect x="143" y="315" width="14" height="6" fill="#FFFFFF"/>
+  </g>
+  <!-- Arbres -->
+  <circle cx="60" cy="185" r="26" fill="#2E8B57"/><rect x="56" y="200" width="8" height="30" fill="#7A5A3A"/>
+  <circle cx="590" cy="200" r="30" fill="#2E8B57"/><rect x="586" y="220" width="8" height="34" fill="#7A5A3A"/>
+  <circle cx="470" cy="170" r="20" fill="#3BA36A"/><rect x="467" y="182" width="6" height="22" fill="#7A5A3A"/>
+  <!-- Station du géomètre -->
+  <line x1="300" y1="200" x2="270" y2="290" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+  <line x1="300" y1="200" x2="330" y2="290" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+  <line x1="300" y1="200" x2="300" y2="292" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+  <rect x="284" y="185" width="32" height="16" rx="3" fill="#2B2B2B"/>
+  <rect x="280" y="160" width="40" height="28" rx="5" fill="#D91F07"/>
+  <circle cx="320" cy="174" r="8" fill="#111111"/>
+  <circle cx="322" cy="174" r="4" fill="#9FC9D2"/>
+  <!-- Jalon -->
+  <rect x="396" y="215" width="6" height="80" fill="#FFFFFF" stroke="#111111" stroke-width="1"/>
+  <rect x="396" y="225" width="6" height="12" fill="#D91F07"/>
+  <rect x="396" y="249" width="6" height="12" fill="#D91F07"/>
+  <rect x="396" y="273" width="6" height="12" fill="#D91F07"/>
+  <!-- Repère GPS -->
+  <path d="M220 255 C220 236 250 236 250 255 C250 268 235 282 235 282 C235 282 220 268 220 255 Z" fill="#111111"/>
+  <circle cx="235" cy="254" r="6" fill="#FFFFFF"/>
+</svg>

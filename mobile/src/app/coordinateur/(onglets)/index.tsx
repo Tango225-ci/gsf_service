@@ -1,43 +1,80 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { Badge, Carte, Ecran, Ligne, Petit, Puce, Puces } from '@/components/ui';
-import { A_AFFECTER, CATEGORIES } from '@/lib/demo';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { Cloche } from '@/components/Cloche';
+import { Badge, Carte, Ecran, Ligne, Note, Petit, Puce, Puces } from '@/components/ui';
+import { dateHeure, useLecture } from '@/lib/demandes';
+import { resumeEquipe, urgence, URGENCES, type DemandeEquipe } from '@/lib/equipe';
 import { couleurs } from '@/lib/theme';
 
-/** Maquette coordinateur 1 : toutes les nouvelles demandes, les plus urgentes en haut. */
+const CATEGORIES = [
+  { slug: 'sejour', nom: 'Séjour' },
+  { slug: 'demarches', nom: 'Démarches' },
+  { slug: 'foncier', nom: 'Foncier' },
+  { slug: 'autre', nom: 'Autre' },
+];
+
+/**
+ * Maquette coordinateur 1 : les demandes reçues, les plus urgentes en haut.
+ * « À affecter » : sans agent ; « Affectées » : en cours, pour réaffecter au besoin.
+ */
 export default function DemandesAAffecter() {
-  const [filtre, setFiltre] = useState<'tout' | 'sejour' | 'demarches' | 'foncier'>('tout');
-  const liste = A_AFFECTER.filter((d) => filtre === 'tout' || d.categorie === filtre);
+  const { donnees, erreur } = useLecture<DemandeEquipe[]>('/equipe/demandes');
+  const [vue, setVue] = useState<'aAffecter' | 'affectees'>('aAffecter');
+  const [categorie, setCategorie] = useState<string | null>(null);
+
+  const demandes = donnees ?? [];
+  const aAffecter = demandes.filter((d) => !d.agent);
+  const affectees = demandes.filter((d) => d.agent);
+  const retards = demandes.filter((d) => urgence(d).urgence === 'retard').length;
+  const liste = (vue === 'aAffecter' ? aAffecter : affectees).filter((d) => !categorie || d.services.some((s) => s.categorie === categorie));
 
   return (
-    <Ecran titre="À affecter" sousTitre={`${A_AFFECTER.length} demandes · 23 affectées · 1 en retard`}>
+    <Ecran
+      titre="Demandes"
+      actionDroite={<Cloche base="/coordinateur" />}
+      sousTitre={donnees ? `${aAffecter.length} à affecter · ${affectees.length} affectées${retards ? ` · ${retards} en retard` : ''}` : undefined}
+    >
       <Puces>
-        <Puce libelle="Tout" actif={filtre === 'tout'} onPress={() => setFiltre('tout')} />
-        <Puce libelle="Séjour" actif={filtre === 'sejour'} onPress={() => setFiltre('sejour')} />
-        <Puce libelle="Démarches" actif={filtre === 'demarches'} onPress={() => setFiltre('demarches')} />
-        <Puce libelle="Foncier" actif={filtre === 'foncier'} onPress={() => setFiltre('foncier')} />
+        <Puce libelle={`À affecter · ${aAffecter.length}`} actif={vue === 'aAffecter'} onPress={() => setVue('aAffecter')} />
+        <Puce libelle={`Affectées · ${affectees.length}`} actif={vue === 'affectees'} onPress={() => setVue('affectees')} />
       </Puces>
-      {liste.map((d) => (
-        <Carte key={d.id} bande={d.urgente ? couleurs.accent : couleurs.marque} onPress={() => router.push(`/coordinateur/affecter/${d.id}`)}>
-          <Ligne>
-            <Text style={s.titre}>{d.titre}</Text>
-            <Badge texte={d.badge} ton={d.urgente ? 'accent' : 'neutre'} />
-          </Ligne>
-          <Petit>
-            {d.numero} · {d.detail}
-          </Petit>
-          <Ligne>
-            <Petit>{d.client}</Petit>
-            <Petit>{d.recue}</Petit>
-          </Ligne>
-          <Petit style={{ color: couleurs.marque }}>{CATEGORIES[d.categorie].nom}</Petit>
-        </Carte>
-      ))}
+      <Puces>
+        <Puce libelle="Tout" actif={!categorie} onPress={() => setCategorie(null)} />
+        {CATEGORIES.map((c) => (
+          <Puce key={c.slug} libelle={c.nom} actif={categorie === c.slug} onPress={() => setCategorie(c.slug)} />
+        ))}
+      </Puces>
+
+      {erreur && <Note texte={erreur} ton="retard" />}
+      {!donnees && !erreur && <ActivityIndicator color={couleurs.marque} />}
+      {donnees && liste.length === 0 && <Petit>{vue === 'aAffecter' ? 'Aucune demande à affecter. Tout est pris en charge.' : 'Aucune demande affectée en cours.'}</Petit>}
+
+      {liste.map((d) => {
+        const u = urgence(d);
+        // Affectée : en vert ; un retard ou une échéance proche reste signalé sous le titre
+        const alerte = d.agent && ['retard', 'urgente', 'proche'].includes(u.urgence);
+        return (
+          <Carte key={d.id} bande={d.agent ? couleurs.ok : URGENCES[u.urgence].couleur} onPress={() => router.push(`/coordinateur/affecter/${d.id}`)}>
+            <Ligne>
+              <Text style={s.titre}>{d.titre}</Text>
+              {d.agent ? <Badge texte="Affectée" ton="ok" /> : <Badge texte={u.badge} ton={URGENCES[u.urgence].ton} />}
+            </Ligne>
+            {alerte && <Petit style={{ color: URGENCES[u.urgence].couleur, fontWeight: '600' }}>{u.badge}</Petit>}
+            <Petit>{resumeEquipe(d)}</Petit>
+            <Ligne>
+              <Petit style={s.numero}>{d.numero}</Petit>
+              {d.envoyeeLe && <Petit>Reçue le {dateHeure(d.envoyeeLe)}</Petit>}
+            </Ligne>
+            {d.agent && <Petit style={{ color: couleurs.ok, fontWeight: '600' }}>Agent : {d.agent.nom}</Petit>}
+          </Carte>
+        );
+      })}
     </Ecran>
   );
 }
 
 const s = StyleSheet.create({
   titre: { fontSize: 16, fontWeight: '600', color: couleurs.texte, flex: 1 },
+  numero: { fontFamily: 'monospace', fontSize: 12 },
 });

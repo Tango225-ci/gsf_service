@@ -52,6 +52,7 @@ Pour Expo Go sur iPhone, le PC (`npx expo login`) et l'app Expo Go doivent être
 ## Écrans (données fictives)
 
 Tous les écrans des maquettes existent, avec des **données fictives** tirées de `src/lib/demo.ts`. Ils seront branchés sur l'API lot par lot, en remplaçant ces données par des appels à `src/lib/api.ts`. **Déjà branchés (lot 1)** : connexion, inscription, code, profil, « Mes informations » (`client/modifier-profil`), « Mes proches sur place » (`client/proches`), suppression du compte.
+**Branchés au lot 3** : accueil (catalogue et demandes), catégories, fiche service, nouvelle demande, « Mes demandes », suivi d'une demande, « Mes biens » (`src/lib/catalogue.ts`, `src/lib/demandes.ts`). Les dates se choisissent dans un calendrier (`src/components/Calendrier.tsx`, sans dépendance externe). Illustrations des rubriques : `assets/images/rubriques/*.svg`, associées aux services dans `src/lib/illustrations.ts` (`metro.config.js` déclare le format SVG).
 
 | Rôle | Écrans |
 |---|---|

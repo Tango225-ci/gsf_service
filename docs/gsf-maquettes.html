@@ -253,7 +253,7 @@ html{scroll-behavior:smooth}
   <h1>Maquettes et architecture</h1>
   <p class="muted">Application mobile unique (clients, agents et coordinateur), back-office web et API. Document de travail à valider avant le développement.</p>
   <div class="meta">
-    <span><b>Version</b> 0.11</span>
+    <span><b>Version</b> 0.17</span>
     <span><b>Date</b> 24 novembre 2026</span>
     <span><b>Pays</b> Côte d'Ivoire · FCFA</span>
     <span class="status-pill">À valider</span>
@@ -321,7 +321,7 @@ html{scroll-behavior:smooth}
     <div class="cat new">
       <div class="row"><h3>Foncier</h3><span class="chip o">Nouveau</span></div>
       <ul>
-        <li>Visite de terrain<em>Prix fixe par zone</em></li>
+        <li>Visite de terrain<em>Sur devis</em></li>
         <li>Vérification foncière<em>Prix fixe</em></li>
         <li>Dossier ACD<em>Sur devis</em></li>
         <li>Bornage et plan topographique<em>Sur devis</em></li>
@@ -369,7 +369,7 @@ html{scroll-behavior:smooth}
             <div>Location de véhicule<span class="p">dès 25 000 F / jour</span></div>
             <div class="alt">Accueil à l'aéroport<span class="p">dès 25 000 F</span></div>
             <div class="alt">Courses administratives<span class="p">dès 10 000 F</span></div>
-            <div>Foncier et terrains<span class="p">dès 30 000 F</span></div>
+            <div>Foncier et terrains<span class="p">Sur devis</span></div>
             <div class="alt">Autre demande<span class="p">Sur devis</span></div>
           </div>
         </div>
@@ -410,25 +410,23 @@ html{scroll-behavior:smooth}
     <figure>
       <div class="phone">
         <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
-        <div class="appbar"><span class="back">‹</span><span class="t">Nouvelle demande</span></div>
+        <div class="appbar"><span class="back">‹</span><span class="t">Résidence meublée</span></div>
         <div class="scr">
-          <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
-          <div class="field"><label>Dates</label><div class="input num">18 déc. → 30 déc. 2026</div></div>
-          <div class="field"><label>Lieu souhaité</label><div class="input">Abidjan · Cocody ou Riviera</div></div>
-          <div class="field"><label>Voyageurs</label><div class="input">2 adultes, 2 enfants</div></div>
-          <div class="field"><label>Services</label>
-            <span class="check">Résidence meublée</span>
-            <span class="check">Véhicule de location</span>
-            <span class="check">Accueil à l'aéroport · vol AF702, 18 déc. 21:35</span>
+          <div class="field"><label>Dates</label><div class="input num">📅 ven. 18 déc. → mer. 30 déc. 2026</div><span class="small">12 nuits · choisies dans le calendrier</span></div>
+          <div class="field"><label>Lieu souhaité · ville</label><div class="input">Abidjan ▾</div></div>
+          <div class="field"><label>Commune</label><div class="input">Cocody ▾</div></div>
+          <div class="field"><label>Occupants</label><div class="input num">Adultes  − 2 +   ·   Enfants  − 2 +</div></div>
+          <div class="field"><label>Équipements souhaités</label>
+            <div class="chips"><span class="chip">Climatisation</span><span class="chip">Groupe électrogène</span><span class="chip n">Piscine</span></div>
           </div>
-          <div class="field"><label>Options résidence</label>
-            <div class="chips"><span class="chip">3 chambres</span><span class="chip">Climatisation</span><span class="chip">Groupe électrogène</span><span class="chip n">Piscine</span></div>
+          <div class="field"><label>Budget par nuit (facultatif)</label><div class="chips"><span class="chip n">35 000 à 50 000 F</span><span class="chip">50 000 à 75 000 F</span><span class="chip n">75 000 à 100 000 F</span></div></div>
+          <div class="field"><label>Ajouter à ce séjour (facultatif)</label>
+            <div class="chips"><span class="chip n">+ Location de véhicule</span><span class="chip n">+ Accueil à l'aéroport</span></div>
           </div>
-          <div class="field"><label>Budget par nuit</label><div class="input num">40 000 – 60 000 FCFA</div></div>
-          <span class="btn">Continuer</span>
+          <span class="btn">Envoyer ma demande</span>
         </div>
       </div>
-      <figcaption><b>3. Nouvelle demande</b>Plusieurs services dans une seule demande, avec un formulaire propre à chaque service</figcaption>
+      <figcaption><b>3. Nouvelle demande</b>Seuls les champs du service choisi. Les autres services du séjour s'ajoutent en bas, avec les mêmes dates ; les dates se choisissent dans un calendrier</figcaption>
     </figure>
 
     <!-- C3 Propositions -->
@@ -550,7 +548,7 @@ html{scroll-behavior:smooth}
         <div class="scr">
           <span class="small">Pour votre terrain en Côte d'Ivoire, même à distance.</span>
           <div class="svc-list">
-            <div class="card"><div class="row"><b>Visite de terrain</b><span class="price">dès 30 000 F</span></div><span class="small">Photos, vidéo, position GPS, rapport</span></div>
+            <div class="card"><div class="row"><b>Visite de terrain</b><span class="price">Sur devis</span></div><span class="small">Photos, vidéo, drone, GPS, bornes, rapport</span></div>
             <div class="card"><div class="row"><b>Vérification foncière</b><span class="price">dès 75 000 F</span></div><span class="small">Authenticité des documents, situation du terrain</span></div>
             <div class="card"><div class="row"><b>Dossier ACD</b><span class="price">Sur devis</span></div><span class="small">Constitution et suivi jusqu'à la remise</span></div>
             <div class="card"><div class="row"><b>Bornage et plan topo</b><span class="price">Sur devis</span></div><span class="small">Par le cabinet de géomètres de GSF</span></div>
@@ -754,7 +752,7 @@ html{scroll-behavior:smooth}
     <figure>
       <div class="phone">
         <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
-        <div class="appbar"><span class="t">À affecter</span></div>
+        <div class="appbar"><span class="t">Demandes</span></div>
         <div class="scr">
           <div class="chips"><span class="chip">À affecter · 4</span><span class="chip n">Affectées · 23</span><span class="chip r">En retard · 1</span></div>
           <div class="card strip o">
@@ -778,7 +776,7 @@ html{scroll-behavior:smooth}
             <span class="small">Reçue il y a 2 h</span>
           </div>
         </div>
-        <div class="tabs"><span class="on">À affecter</span><span>Équipe</span><span>Messages</span><span>Profil</span></div>
+        <div class="tabs"><span class="on">Demandes</span><span>Équipe</span><span>Messages</span><span>Profil</span></div>
       </div>
       <figcaption><b>1. Demandes à affecter</b>Toutes les nouvelles demandes, les plus urgentes en haut</figcaption>
     </figure>
