@@ -97,11 +97,14 @@ class ServiceRequest extends Model
     /**
      * Dernier message du fil, pour la liste des conversations.
      *
+     * Pas de latestOfMany : il départage avec MAX(id), qui n'existe pas pour un uuid sous PostgreSQL.
+     * En chargement groupé, limit(1) devient une limite par demande (ROW_NUMBER).
+     *
      * @return HasOne<Message, $this>
      */
     public function lastMessage(): HasOne
     {
-        return $this->hasOne(Message::class)->latestOfMany('created_at');
+        return $this->hasOne(Message::class)->latest('created_at')->latest('id')->limit(1);
     }
 
     /**

@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { enTetesConnexion, envoyerPhoto, messageErreur } from '@/lib/api';
 import { couleurs, rayons } from '@/lib/theme';
 import { Bouton, styles as ui } from './ui';
@@ -17,15 +18,54 @@ export function PhotoProtegee({ url, taille = 84 }: { url: string; taille?: numb
   return <Image source={{ uri: url, headers: enTetesConnexion() }} style={{ width: taille, height: taille, borderRadius: rayons.petit, backgroundColor: couleurs.fond }} contentFit="cover" />;
 }
 
-/** Rangée de photos protégées, en lecture. */
+/** Rangée de photos protégées, en lecture. Un appui ouvre la photo en plein écran. */
 export function RangeePhotos({ photos, taille = 84 }: { photos: Photo[]; taille?: number }) {
+  const [ouverte, setOuverte] = useState<number | null>(null);
   if (photos.length === 0) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangee}>
-      {photos.map((p) => (
-        <PhotoProtegee key={p.id} url={p.url} taille={taille} />
-      ))}
-    </ScrollView>
+    <>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangee}>
+        {photos.map((p, i) => (
+          <Pressable key={p.id} accessibilityRole="imagebutton" accessibilityLabel={`Agrandir la photo ${i + 1}`} onPress={() => setOuverte(i)}>
+            <PhotoProtegee url={p.url} taille={taille} />
+          </Pressable>
+        ))}
+      </ScrollView>
+      {ouverte !== null && <VisionneusePhotos photos={photos} depart={ouverte} onFermer={() => setOuverte(null)} />}
+    </>
+  );
+}
+
+/** Photos en plein écran : on glisse pour passer de l'une à l'autre. */
+function VisionneusePhotos({ photos, depart, onFermer }: { photos: Photo[]; depart: number; onFermer: () => void }) {
+  const { width, height } = useWindowDimensions();
+  const marges = useSafeAreaInsets();
+  const [index, setIndex] = useState(depart);
+
+  return (
+    <Modal visible animationType="fade" transparent={false} onRequestClose={onFermer} supportedOrientations={['portrait', 'landscape']}>
+      <View style={s.visionneuse}>
+        <FlatList
+          data={photos}
+          keyExtractor={(p) => p.id}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          initialScrollIndex={depart}
+          getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+          renderItem={({ item }) => (
+            <Image source={{ uri: item.url, headers: enTetesConnexion() }} style={{ width, height }} contentFit="contain" />
+          )}
+        />
+        <View style={[s.barre, { top: marges.top + 8 }]}>
+          <Text style={s.compteur}>{photos.length > 1 ? `${index + 1} / ${photos.length}` : ''}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={12} onPress={onFermer} style={s.fermer}>
+            <Ionicons name="close" size={24} color="#FFFFFF" />
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -103,5 +143,9 @@ const s = StyleSheet.create({
   rangee: { gap: 8 },
   boutons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   retirer: { position: 'absolute', top: 4, right: 4, backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 10, padding: 3 },
+  visionneuse: { flex: 1, backgroundColor: '#000000' },
+  barre: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  compteur: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+  fermer: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20, padding: 6 },
   enCours: { width: 84, height: 84, borderRadius: rayons.petit, backgroundColor: couleurs.fond, alignItems: 'center', justifyContent: 'center' },
 });
